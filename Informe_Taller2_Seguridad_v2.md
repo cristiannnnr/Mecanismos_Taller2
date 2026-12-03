@@ -951,7 +951,7 @@ Todos los archivos están en la carpeta `evidencias/`. Los hashes se calcularon 
 | `caso5_fig1_rst_analisis.png` | Figura de escenario | 144 382 | <span class="hash">d0f04c314837cf1ed8d1835446ce42aa783db8ba0102bdf14786953c9cd4c5ed</span> |
 | `caso5_fig2_pcap_rst_inactividad.png` | Figura calculada | 101 328 | <span class="hash">4bc2a82162040714de36e91a44f16ef6f51c3eb76f8d58af5474e403835b72a7</span> |
 | `caso5_tcpreset_lab.pcap` | PCAP sintética | 65 544 | <span class="hash">7e31f67e737c3975484219f31067952f278369c5a9ea1123a5439a938ecdecbb</span> |
-| `caso6_fig1_reflexion_amplificacion.png` | Figura de escenario | 183 934 | <span class="hash">14e5ce4f3b0d4993d36138d705aa01e2e666a07988299698c06c7cf4d4b05ecf</span> |
+| `caso6_fig1_reflexion_amplificacion.png` | Figura de escenario | 203 158 | <span class="hash">7f0dd2bad6d2b43240726e7b33c7bfa38d2338676338ae4821a590a5db67a443</span> |
 | `caso6_fig2_bind_config.png` | Figura de escenario | 57 979 | <span class="hash">7f137c72948f8e8d703940f2dc70997050f646244775b3d09846d34301f9adde</span> |
 | `caso7_fig1_icmp_analisis.png` | Figura de escenario | 112 705 | <span class="hash">a1d994f43b177e57e4639554077e9204ec120425c0666fc3a2bfbd58d8d6959d</span> |
 | `caso7_fig2_pcap_icmp_tasa_patron.png` | Figura calculada | 107 071 | <span class="hash">e011b40b078be63c865dde5367fb0ac8c9be4d1b96bfa9f23ad844760fa7f126</span> |

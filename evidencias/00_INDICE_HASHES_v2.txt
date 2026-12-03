@@ -30,7 +30,7 @@ caso4_ml_resultados.png                           175161  e3e4849a5d68eebfdb1b5c
 caso5_fig1_rst_analisis.png                       144382  d0f04c314837cf1ed8d1835446ce42aa783db8ba0102bdf14786953c9cd4c5ed
 caso5_fig2_pcap_rst_inactividad.png               101328  4bc2a82162040714de36e91a44f16ef6f51c3eb76f8d58af5474e403835b72a7
 caso5_tcpreset_lab.pcap                            65544  7e31f67e737c3975484219f31067952f278369c5a9ea1123a5439a938ecdecbb
-caso6_fig1_reflexion_amplificacion.png            183934  14e5ce4f3b0d4993d36138d705aa01e2e666a07988299698c06c7cf4d4b05ecf
+caso6_fig1_reflexion_amplificacion.png            203158  7f0dd2bad6d2b43240726e7b33c7bfa38d2338676338ae4821a590a5db67a443
 caso6_fig2_bind_config.png                         57979  7f137c72948f8e8d703940f2dc70997050f646244775b3d09846d34301f9adde
 caso7_fig1_icmp_analisis.png                      112705  a1d994f43b177e57e4639554077e9204ec120425c0666fc3a2bfbd58d8d6959d
 caso7_fig2_pcap_icmp_tasa_patron.png              107071  e011b40b078be63c865dde5367fb0ac8c9be4d1b96bfa9f23ad844760fa7f126
