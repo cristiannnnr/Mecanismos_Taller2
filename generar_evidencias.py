@@ -552,8 +552,8 @@ def graficas_caso6():
         rng = np.random.default_rng(6)
         t = np.linspace(0, 150, 300)
         normal_gbps = rng.normal(0.05, 0.01, 300).clip(0.02, 0.1)
-        attack_gbps = normal_gbps.copy()
-        attack_gbps[100:220] += np.exp(-(t[100:220]-160)**2/800) * 2.3
+        # Pulso de reflexión: sube desde ~t=75 s, pico en t≈100 s y decae hacia t≈125 s
+        attack_gbps = normal_gbps + np.exp(-(t - 100)**2 / 120) * 0.11
         axes[1].fill_between(t, 0, normal_gbps, color=PALETTE["normal"], alpha=0.5,
                              label="Tráfico normal (~50 Mbps)")
         axes[1].fill_between(t, normal_gbps, attack_gbps, color=PALETTE["critical"],
@@ -561,7 +561,7 @@ def graficas_caso6():
         axes[1].axhline(0.1, color=PALETTE["warning"], ls="--", lw=1.5,
                         label="Capacidad uplink: 100 Mbps")
         axes[1].set_title("Simulación: tráfico UDP durante reflexión DNS\n"
-                          "Destino: 192.168.50.20 (víctima simulada)",
+                          "Destino: 192.168.50.99 (víctima simulada)",
                           color="white", fontsize=11)
         axes[1].set_xlabel("Tiempo (s)", fontsize=9)
         axes[1].set_ylabel("Gbps", fontsize=9)
