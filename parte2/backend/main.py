@@ -9,6 +9,15 @@ import random
 import string
 from datetime import datetime, timedelta, timezone
 
+import httpx
+
+# Carga variables desde parte2/backend/.env (credenciales de Twilio, SECRET_KEY)
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+except ImportError:
+    pass
+
 from fastapi import FastAPI, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -24,6 +33,11 @@ SECRET_KEY = os.getenv("SECRET_KEY", "cambiar-en-produccion-clave-segura-aleator
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 OTP_EXPIRE_MINUTES = 10
+
+# Envío de OTP por SMS con Twilio (si no están configuradas, se usa modo demo)
+TWILIO_SID = os.getenv("TWILIO_ACCOUNT_SID")
+TWILIO_TOKEN = os.getenv("TWILIO_AUTH_TOKEN")
+TWILIO_FROM = os.getenv("TWILIO_FROM")
 
 pwd_context = CryptContext(schemes=["sha256_crypt"], deprecated="auto")
 bearer_scheme = HTTPBearer()
@@ -119,6 +133,43 @@ def _generate_otp(length: int = 6) -> str:
     return "".join(random.choices(string.digits, k=length))
 
 
+def _sms_enabled() -> bool:
+    return bool(TWILIO_SID and TWILIO_TOKEN and TWILIO_FROM)
+
+
+def _to_e164(phone: str) -> str:
+    """Formato internacional para Twilio. Un celular colombiano sin indicativo
+    (10 dígitos que empiezan por 3) se completa con +57."""
+    digits = "".join(c for c in phone if c.isdigit())
+    if phone.strip().startswith("+"):
+        return "+" + digits
+    if len(digits) == 10 and digits.startswith("3"):
+        return "+57" + digits
+    return "+" + digits
+
+
+def _send_sms(to: str, body: str) -> tuple[bool, str]:
+    """Envía un SMS con la API REST de Twilio. Devuelve (enviado, detalle)."""
+    if not _sms_enabled():
+        return False, "Twilio no configurado"
+    try:
+        r = httpx.post(
+            f"https://api.twilio.com/2010-04-01/Accounts/{TWILIO_SID}/Messages.json",
+            auth=(TWILIO_SID, TWILIO_TOKEN),
+            data={"To": _to_e164(to), "From": TWILIO_FROM, "Body": body},
+            timeout=15,
+        )
+    except httpx.HTTPError as exc:
+        return False, f"Error de conexión con Twilio: {exc}"
+    if r.status_code == 201:
+        return True, "SMS enviado"
+    try:
+        detail = r.json().get("message", r.text)
+    except ValueError:
+        detail = r.text
+    return False, f"Twilio respondió {r.status_code}: {detail}"
+
+
 def _create_access_token(phone: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     return jwt.encode({"sub": phone, "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
@@ -182,10 +233,25 @@ def register(req: RegisterRequest, db: Session = Depends(get_db)):
 
     db.commit()
 
-    # En producción: enviar OTP por SMS y NO devolverlo aquí
+    # Con Twilio configurado, el OTP solo viaja por SMS y no se devuelve aquí.
+    if _sms_enabled():
+        sent, detail = _send_sms(
+            req.phone, f"Tu código de verificación es {otp}. Vence en {OTP_EXPIRE_MINUTES} minutos."
+        )
+        if not sent:
+            print(f"[SMS] No se pudo enviar el OTP a {req.phone}: {detail}")
+            raise HTTPException(status_code=502, detail=f"No se pudo enviar el SMS. {detail}")
+        return {
+            "message": "OTP enviado por SMS.",
+            "sms_sent": True,
+            "expires_in_minutes": OTP_EXPIRE_MINUTES,
+        }
+
+    # Sin Twilio: modo demo académica, el OTP se devuelve en la respuesta
     return {
-        "message": "OTP generado. En producción se enviaría por SMS.",
-        "otp_demo": otp,  # Solo para demo académica
+        "message": "OTP generado (modo demo, sin SMS).",
+        "sms_sent": False,
+        "otp_demo": otp,
         "expires_in_minutes": OTP_EXPIRE_MINUTES,
     }
 

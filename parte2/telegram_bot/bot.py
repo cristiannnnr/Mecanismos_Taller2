@@ -89,10 +89,15 @@ async def received_contact(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
     if resp.status_code == 200:
         data = resp.json()
+        if data.get("sms_sent"):
+            aviso = "Te enviamos un código OTP por SMS. Escríbelo aquí:"
+        else:
+            aviso = (
+                "Escribe aquí el código OTP:\n"
+                f"_(Modo demo, sin SMS: `{data.get('otp_demo', '------')}`)_"
+            )
         await update.message.reply_text(
-            f"✅ Número registrado: `{phone}`\n\n"
-            f"Te enviamos un código OTP. Escríbelo aquí:\n"
-            f"_(Demo académica: `{data.get('otp_demo', '------')}`)_",
+            f"✅ Número registrado: `{phone}`\n\n{aviso}",
             parse_mode="Markdown",
             reply_markup=ReplyKeyboardRemove(),
         )

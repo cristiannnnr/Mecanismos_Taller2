@@ -39,15 +39,35 @@ Las PCAP se generaron con `generar_evidencias.py` (requiere Scapy y matplotlib).
 
 ## Ejecutar la Parte II
 
-```
-cd parte2/backend
-pip install -r requirements.txt
-uvicorn main:app --port 8000
-```
+1. Backend:
 
-Luego abrir `parte2/frontend/index.html` en el navegador. Para el bot, copiar
-`parte2/telegram_bot/.env.example` a `.env`, poner el token de BotFather y
-ejecutar `python bot.py`.
+   ```
+   cd parte2/backend
+   pip install -r requirements.txt
+   copy .env.example .env        # en Linux o Mac: cp .env.example .env
+   uvicorn main:app --port 8000
+   ```
+
+   En `parte2/backend/.env` van las credenciales de Twilio (Account SID, Auth
+   Token y número remitente). Con ellas, el OTP se envía por SMS al celular.
+   Si se dejan vacías, el sistema queda en modo demo y el OTP aparece en
+   pantalla. Con una cuenta de prueba de Twilio solo se puede enviar a números
+   verificados en la consola (Verified Caller IDs).
+
+2. Frontend, en otra terminal:
+
+   ```
+   cd parte2/frontend
+   python -m http.server 5500
+   ```
+
+   Abrir http://localhost:5500. Se sirve por `localhost` (y no con doble clic)
+   para que el navegador permita leer la ubicación. Flujo: registrar el número,
+   verificar el OTP, pulsar "Enviar mi ubicación" y luego "Ver ubicación actual".
+
+3. Bot de Telegram (opcional): copiar `parte2/telegram_bot/.env.example` a
+   `.env`, poner el token de BotFather y ejecutar `python bot.py`. El bot es otra
+   forma de enviar la ubicación.
 
 El sistema solo registra la ubicación que el titular del número envía
 voluntariamente tras aceptar el consentimiento. Es un prototipo: la revisión de

@@ -185,6 +185,7 @@
 
       <input id="inp-otp" type="text" placeholder="Código OTP (6 dígitos)" />
       <button onclick="verifyOtp()">Verificar OTP</button>
+      <button class="secondary" onclick="sendMyLocation()">📍 Enviar mi ubicación</button>
 
       <div id="auth-status" class="status-line status-info" style="display:none"></div>
     </section>
@@ -296,7 +297,10 @@
 
     const data = await res.json();
     if (res.ok) {
-      setStatus(statusEl, `OTP enviado (demo: ${data.otp_demo})`, "status-ok");
+      const msg = data.sms_sent
+        ? "OTP enviado por SMS a tu celular."
+        : `OTP generado (modo demo, sin SMS): ${data.otp_demo}`;
+      setStatus(statusEl, msg, "status-ok");
     } else {
       setStatus(statusEl, data.detail || "Error al registrar", "status-err");
     }
@@ -318,6 +322,7 @@
       token = data.access_token;
       myPhone = data.phone;
       setStatus(statusEl, `Autenticado: ${myPhone}`, "status-ok");
+      document.getElementById("inp-track-phone").value = myPhone;
     } else {
       setStatus(statusEl, data.detail || "OTP inválido", "status-err");
     }
@@ -345,6 +350,37 @@
   }
 
   // ── Rastreo ───────────────────────────────────────────────────────────────
+  // Envía la ubicación del navegador (requiere abrir la página en http://localhost)
+  function sendMyLocation() {
+    const statusEl = document.getElementById("auth-status");
+    if (!token) { alert("Autentícate primero"); return; }
+    if (!navigator.geolocation) {
+      setStatus(statusEl, "Este navegador no permite obtener la ubicación.", "status-err");
+      return;
+    }
+    setStatus(statusEl, "Obteniendo ubicación…", "status-info");
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const res = await fetch(`${API}/location/update`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+          accuracy_meters: pos.coords.accuracy,
+          source: "web",
+        }),
+      });
+      if (res.ok) {
+        setStatus(statusEl, "Ubicación enviada. Pulsa \"Ver ubicación actual\".", "status-ok");
+      } else {
+        const err = await res.json();
+        setStatus(statusEl, err.detail || "Error al enviar la ubicación", "status-err");
+      }
+    }, (err) => {
+      setStatus(statusEl, "No se pudo obtener la ubicación: " + err.message, "status-err");
+    }, { enableHighAccuracy: true, timeout: 15000 });
+  }
+
   async function startTracking() {
     if (!token) { alert("Autentícate primero"); return; }
     const phone = document.getElementById("inp-track-phone").value.trim();
