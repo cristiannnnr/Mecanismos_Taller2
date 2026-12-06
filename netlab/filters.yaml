@@ -1,0 +1,95 @@
+# Filtros de visualización por caso (estilo Wireshark) y comandos externos.
+# Lo consumen el panel web (botones de filtro) y el puente Wireshark/tshark/tcpdump.
+# Cada entrada: filtros con nombre + comandos copiables equivalentes.
+
+caso1:
+  titulo: "TCP SYN Flood"
+  filtros:
+    - nombre: "SYN de apertura"
+      expr: "tcp.flags.syn==1 && tcp.flags.ack==0"
+    - nombre: "SYN/ACK del servidor"
+      expr: "tcp.flags.syn==1 && tcp.flags.ack==1"
+    - nombre: "Hacia el servidor web"
+      expr: "ip.dst==192.168.50.20"
+  tcpdump: "tcp[tcpflags] & tcp-syn != 0 and tcp[tcpflags] & tcp-ack == 0"
+  tshark: "-Y 'tcp.flags.syn==1 && tcp.flags.ack==0'"
+
+caso2:
+  titulo: "DNS tunneling"
+  filtros:
+    - nombre: "Consultas DNS"
+      expr: "udp.port==53 && dns"
+    - nombre: "Solo TXT sospechosas"
+      expr: 'dns.qry.name contains "exfil-test"'
+  tcpdump: "udp port 53"
+  tshark: "-Y 'dns' -T fields -e dns.qry.name"
+
+caso5:
+  titulo: "TCP RST inesperados"
+  filtros:
+    - nombre: "Resets"
+      expr: "tcp.flags.reset==1"
+    - nombre: "Desde el gateway"
+      expr: "ip.src==192.168.50.1"
+  tcpdump: "tcp[tcpflags] & tcp-rst != 0"
+  tshark: "-Y 'tcp.flags.reset==1'"
+
+caso6:
+  titulo: "Reflexión/amplificación UDP"
+  filtros:
+    - nombre: "UDP hacia la víctima"
+      expr: "udp && ip.dst==192.168.50.10"
+    - nombre: "Respuestas DNS"
+      expr: "udp.srcport==53"
+  tcpdump: "udp and dst host 192.168.50.10"
+  tshark: "-Y 'udp && ip.dst==192.168.50.10'"
+
+caso7:
+  titulo: "ICMP atípico"
+  filtros:
+    - nombre: "Echo Request grande"
+      expr: "icmp.type==8"
+    - nombre: "Echo Reply"
+      expr: "icmp.type==0"
+  tcpdump: "icmp"
+  tshark: "-Y 'icmp.type==8'"
+
+caso8:
+  titulo: "Escaneo de puertos"
+  filtros:
+    - nombre: "SYN de sondeo"
+      expr: "tcp.flags.syn==1 && tcp.flags.ack==0"
+    - nombre: "Puertos abiertos (SYN/ACK)"
+      expr: "tcp.flags.syn==1 && tcp.flags.ack==1"
+    - nombre: "Puertos cerrados (RST)"
+      expr: "tcp.flags.reset==1"
+  tcpdump: "tcp"
+  tshark: "-Y 'tcp.flags.syn==1 && tcp.flags.ack==0'"
+
+caso3:
+  titulo: "Exposición de servicios"
+  filtros:
+    - nombre: "Tráfico al servidor"
+      expr: "ip.dst==192.168.50.20"
+    - nombre: "FTP en claro"
+      expr: "tcp.port==21"
+  tcpdump: "host 192.168.50.20"
+  tshark: "-Y 'ip.dst==192.168.50.20'"
+
+caso10:
+  titulo: "XMPP y TLS"
+  filtros:
+    - nombre: "XMPP cliente-servidor"
+      expr: "tcp.port==5222"
+  tcpdump: "tcp port 5222"
+  tshark: "-Y 'tcp.port==5222'"
+
+parte2:
+  titulo: "Parte II — rastreo por consentimiento"
+  filtros:
+    - nombre: "API del backend"
+      expr: "tcp.port==8000"
+    - nombre: "Frontend"
+      expr: "tcp.port==5500"
+  tcpdump: "tcp port 8000 or tcp port 5500"
+  tshark: "-Y 'tcp.port==8000 || tcp.port==5500'"

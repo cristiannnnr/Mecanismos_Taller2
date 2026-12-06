@@ -1,0 +1,38 @@
+============================================================================================
+CASO 8 - Escaneo de puertos  |  filtro: tcp.flags.syn == 1 && tcp.flags.ack == 0
+============================================================================================
+Archivo   : caso8_portscan_lab.pcap
+Tamano    : 9 174 924 bytes
+SHA-256   : f0f0436c39121ac1b459674f70e2faaf5d7273366627d56911429acba7bd28b0
+Paquetes  : 131070    Duracion: 29.949 s    Enlace: Ethernet
+
+--- Sondeo --------------------------------------------------------------------------------
+Origen -> destino        : {'192.168.50.100'} -> {'192.168.50.20'}
+SYN enviados             : 65535   puertos destino distintos: 65535 (1-65535)
+Orden de los puertos     : secuencial ascendente
+Intervalo entre SYN      : media=457 us  desv.=0.000 us  -> 2188 puertos/s en 29.95 s
+Opciones TCP en los SYN  : 0 bytes   ACK final tras SYN/ACK: 0
+
+--- Respuestas del servidor ---------------------------------------------------------------
+RST/ACK (puerto cerrado) : 65528
+SYN/ACK (puerto abierto) : 7
+Sin respuesta (filtrado) : 0
+
+--- Puertos que respondieron SYN/ACK (filtro: tcp.flags.syn == 1 && tcp.flags.ack == 1) ---
+    No.  Tiempo(s)  Origen          Puerto  Servicio IANA Flags
+     42   0.009440  192.168.50.20       21  ftp           [SYN, ACK]
+     44   0.009897  192.168.50.20       22  ssh           [SYN, ACK]
+    160   0.036403  192.168.50.20       80  http          [SYN, ACK]
+    886   0.202294  192.168.50.20      443  https         [SYN, ACK]
+   6612   1.510685  192.168.50.20     3306  mysql         [SYN, ACK]
+  16160   3.692403  192.168.50.20     8080  http-alt      [SYN, ACK]
+  16886   3.858294  192.168.50.20     8443  https-alt     [SYN, ACK]
+
+--- Primeros paquetes de la captura -------------------------------------------------------
+   No.  Tiempo(s)  Origen          Destino         Prot Long  Info
+     1   0.000000  192.168.50.100  192.168.50.20   TCP    54  60793 > 1 [SYN] Seq=1404335234 Win=8192 Len=0
+     2   0.000200  192.168.50.20   192.168.50.100  TCP    54  1 > 53517 [RST, ACK] Seq=0 Win=8192 Len=0
+     3   0.000457  192.168.50.100  192.168.50.20   TCP    54  64809 > 2 [SYN] Seq=756055013 Win=8192 Len=0
+     4   0.000657  192.168.50.20   192.168.50.100  TCP    54  2 > 54780 [RST, ACK] Seq=0 Win=8192 Len=0
+     5   0.000914  192.168.50.100  192.168.50.20   TCP    54  59639 > 3 [SYN] Seq=3386791890 Win=8192 Len=0
+     6   0.001114  192.168.50.20   192.168.50.100  TCP    54  3 > 59595 [RST, ACK] Seq=0 Win=8192 Len=0

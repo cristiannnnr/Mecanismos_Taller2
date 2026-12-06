@@ -1,0 +1,17 @@
+\contentsline {chapter}{\numberline {1}Entorno de ejecuci\'on reproducible}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Resumen de verificaci\'on}{1}{section.1.1}%
+\contentsline {chapter}{\numberline {2}Parte I --- Casos}{2}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Caso 1 --- TCP SYN Flood}{2}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Caso 2 --- DNS tunneling}{2}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Caso 3 --- Exposici\'on de servicios}{3}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Caso 4 --- Anomal\'ias con IA/ML}{3}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Caso 5 --- TCP RST inesperados}{5}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Caso 6 --- Reflexi\'on/amplificaci\'on UDP}{5}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Caso 7 --- ICMP at\'ipico}{6}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Caso 8 --- Escaneo de puertos}{6}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Caso 9 --- Correlaci\'on con SIEM/IA}{6}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Caso 10 --- XMPP y TLS}{7}{section.2.10}%
+\contentsline {chapter}{\numberline {3}Parte II --- Sistema de rastreo por consentimiento}{8}{chapter.3}%
+\contentsline {chapter}{\numberline {4}Verificaci\'on: afirmado vs observado}{9}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Nota sobre la verificaci\'on de integridad}{9}{section.4.1}%
+\contentsline {chapter}{\numberline {5}C\'omo reproducir todo de una vez}{10}{chapter.5}%

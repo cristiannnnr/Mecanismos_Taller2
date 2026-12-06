@@ -1,0 +1,20 @@
+=== Parte II - estado persistido en location_tracker.db (consulta de solo lectura) ===
+Lectura: 2026-12-02 23:38:42   tamano: 28672 bytes
+
+>> Tabla users
+   id                : 1
+   phone             : +57 300 123 4567
+   is_verified       : 1
+   consent_given_at  : 2026-12-03 04:37:51.595297
+   tracking_enabled  : 0
+   otp_code          : None
+   geofence_lat      : 4.6097
+   geofence_lon      : -74.0817
+   geofence_radius   : 500.0
+
+>> Tabla location_records
+    id  phone              latitude  longitude  acc_m  source        recorded_at
+     1  +57 300 123 4567     4.6097   -74.0817   12.5  app           2026-12-03 04:37:51.880875
+     2  +57 300 123 4567      4.615    -74.075    8.0  telegram_bot  2026-12-03 04:37:51.952671
+
+   (las horas de la BD estan en UTC; el OTP aparece NULL: fue consumido en /auth/verify)

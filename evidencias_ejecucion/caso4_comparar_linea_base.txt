@@ -1,0 +1,15 @@
+Flujos: 10000  |  entrenamiento (primer 80 %): 8000  |  evaluacion (ultimo 20 %): 2000
+Anomalos en evaluacion: 296 (14.8 %)
+
+Detector                       TP   FP   FN    TN Precision  Recall     F1    AUC   FP %
+Linea base z-score robusto    296   63    0  1641     0.825   1.000  0.904  1.000   3.70
+Isolation Forest              282   10   14  1694     0.966   0.953  0.959  0.999   0.59
+
+Recall por subtipo de anomalia (evaluacion):
+Subtipo                 n  Linea base  IForest
+SYN flood              72       1.000    0.972
+Escaneo de puertos     75       1.000    1.000
+DNS tunneling          71       1.000    0.831
+ICMP flood/tunel       78       1.000    1.000
+
+Grafica guardada en caso4_comparacion_linea_base.png

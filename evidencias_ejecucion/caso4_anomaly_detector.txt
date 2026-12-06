@@ -1,0 +1,53 @@
+Generando dataset sintético...
+  Total: 10,000 flujos — Normal: 8,500 · Anómalos: 1,500
+
+Entrenando Isolation Forest...
+
+============================================================
+RESULTADOS DEL MODELO
+============================================================
+              precision    recall  f1-score   support
+
+      Normal       0.99      1.00      0.99      1700
+     Anómalo       0.98      0.95      0.97       300
+
+    accuracy                           0.99      2000
+   macro avg       0.99      0.97      0.98      2000
+weighted avg       0.99      0.99      0.99      2000
+
+AUC-ROC: 0.9990
+
+Matriz de confusión:
+  Verdaderos negativos (TN): 1694
+  Falsos positivos    (FP): 6  (0.4% de los normales)
+  Falsos negativos    (FN): 14  (4.7% de los anómalos)
+  Verdaderos positivos(TP): 286
+
+Análisis de características por varianza en datos anómalos vs normales:
+               Media_Normal  Media_Anómalo    Ratio
+icmp_ratio           0.0106         0.1656  15.5827
+syn_ratio            0.0492         0.4756   9.6625
+unique_dsts          4.4041        33.4900   7.6042
+dur_seg             44.4752       111.9038   2.5161
+dns_label_len        8.9903        15.5657   1.7314
+bytes_pkt          657.5281       484.4102   0.7367
+fin_ratio            0.0602         0.0118   0.1959
+
+Gráfica guardada en caso4_resultados.png
+
+============================================================
+EJEMPLO DE ALERTAS PRIORIZADAS (top 10 por score)
+============================================================
+      syn_ratio   dur_seg  bytes_pkt  unique_dsts  fin_ratio  dns_label_len  icmp_ratio  anomaly_score  label
+1395     0.0161  447.9257  1265.0410          1.0     0.0003         9.7772      0.8289         0.6820      1
+86       0.0065  434.2855  1351.3087          1.0     0.0012        11.0382      0.7913         0.6793      1
+1215     0.0044  393.2198  1403.1692          2.0     0.0044         9.0819      0.8786         0.6771      1
+1080     0.0183  404.6240  1459.5352          2.0     0.0013         7.1699      0.7026         0.6760      1
+1652     0.0072  442.1591  1444.3763          1.0     0.0009        11.9421      0.5711         0.6751      1
+1512     0.0173  448.5095  1219.8543          2.0     0.0024         5.9094      0.7487         0.6736      1
+402      0.0060  283.3981  1420.6583          1.0     0.0020         4.7631      0.8929         0.6686      1
+1268     0.0094   95.8689  1463.4293          2.0     0.0020         4.0586      0.7782         0.6641      1
+734      0.0038  437.9023  1383.3619          2.0     0.0039         9.3341      0.6219         0.6596      1
+381      0.0126  132.9886  1434.2513          1.0     0.0015        10.4458      0.8212         0.6594      1
+
+NOTA: Este modelo es una herramienta de TRIAGE. Toda alerta requiere revisión humana antes de cualquier acción de bloqueo.

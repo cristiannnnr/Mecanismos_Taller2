@@ -1,0 +1,2 @@
+anomaly_detector.py   -> tiempo: 9.32 s
+comparar_linea_base.py -> tiempo: 7.68 s

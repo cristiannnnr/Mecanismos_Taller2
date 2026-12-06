@@ -1,0 +1,39 @@
+============================================================================================
+CASO 5 - TCP RST inesperados  |  filtro: tcp.flags.reset == 1
+============================================================================================
+Archivo   : caso5_tcpreset_lab.pcap
+Tamano    : 65 544 bytes
+SHA-256   : 7e31f67e737c3975484219f31067952f278369c5a9ea1123a5439a938ecdecbb
+Paquetes  : 936    Duracion: 6869.000 s    Enlace: Ethernet
+
+--- Conteo por flags ----------------------------------------------------------------------
+[SYN]=234   [SYN, ACK]=234   [ACK]=234   [RST]=234   [FIN]=0
+
+--- Quien emite cada tipo de segmento (IP origen / MAC origen / TTL) ----------------------
+  [SYN     ] 192.168.50.10   02:aa:00:00:00:10  TTL=64  x234
+  [SYN, ACK] 192.168.50.20   02:aa:00:00:00:20  TTL=64  x234
+  [ACK     ] 192.168.50.10   02:aa:00:00:00:10  TTL=64  x234
+  [RST     ] 192.168.50.1    02:aa:00:00:00:01  TTL=64  x234
+
+--- Sesiones: tiempo entre el ACK del handshake y el RST ----------------------------------
+Sesiones con handshake completo y RST : 234
+Bytes de datos de aplicacion          : 0  (las sesiones estan inactivas tras el handshake)
+Tiempo handshake -> RST               : min=28.01 s  media=29.07 s  max=30.00 s
+RST con Seq = ISN_servidor + 1        : 234 de 234  (numero de secuencia valido)
+Cierres ordenados con FIN             : 0
+
+--- Tabla de flujos afectados (primeros 6) ------------------------------------------------
+Flujo cliente               t ACK (s)  t RST (s)  Inactivo  RST desde     Seq valido
+192.168.50.10:60061 > .20:443      0.002     29.033    29.03s  192.168.50.1  si
+192.168.50.10:62119 > .20:443     29.249     58.016    28.77s  192.168.50.1  si
+192.168.50.10:51965 > .20:443     58.281     88.279    30.00s  192.168.50.1  si
+192.168.50.10:50731 > .20:443     88.642    117.512    28.87s  192.168.50.1  si
+192.168.50.10:52665 > .20:443    118.004    146.789    28.78s  192.168.50.1  si
+192.168.50.10:62663 > .20:443    147.088    175.210    28.12s  192.168.50.1  si
+
+--- Una sesion completa -------------------------------------------------------------------
+   No.  Tiempo(s)  Origen          Destino         Prot Long  Info
+     1   0.000000  192.168.50.10   192.168.50.20   TCP    54  60061 > 443 [SYN] Seq=3457461230 Win=8192 Len=0
+     2   0.001000  192.168.50.20   192.168.50.10   TCP    54  443 > 60061 [SYN, ACK] Seq=97294837 Win=8192 Len=0
+     3   0.002000  192.168.50.10   192.168.50.20   TCP    54  60061 > 443 [ACK] Seq=3457461231 Win=8192 Len=0
+     4  29.032651  192.168.50.1    192.168.50.10   TCP    54  443 > 60061 [RST] Seq=97294838 Win=8192 Len=0

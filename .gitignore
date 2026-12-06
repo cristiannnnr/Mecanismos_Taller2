@@ -4,6 +4,9 @@ __pycache__/
 .venv/
 venv/
 
+# Directorio de runtime de netlab (sockets, PCAP/JSONL temporales de sesión)
+.netlab_run/
+
 # Secretos y datos locales
 .env
 *.db

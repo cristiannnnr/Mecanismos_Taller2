@@ -1,0 +1,95 @@
+=== Captura del sistema (Caso 3) - 2026-12-02 23:25:03 -05 (UTC-05:00) ===
+Equipo: VydiLix | Ubuntu 24.04.4 LTS | kernel 7.0.0-44-generic | ss: ss utility, iproute2-6.1.0
+
+============================================================
+ss -tlnp   (TCP en escucha; -p muestra proceso solo si pertenece al usuario)
+============================================================
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                          
+LISTEN 0      4096       127.0.0.1:631        0.0.0.0:*                                    
+LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*                                    
+LISTEN 0      4096      127.0.0.54:53         0.0.0.0:*                                    
+LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*                                    
+LISTEN 0      4096         0.0.0.0:80         0.0.0.0:*                                    
+LISTEN 0      4096         0.0.0.0:443        0.0.0.0:*                                    
+LISTEN 0      4096       127.0.0.1:44167      0.0.0.0:*    users:(("agy",pid=12231,fd=13)) 
+LISTEN 0      511        127.0.0.1:45502      0.0.0.0:*    users:(("kiro",pid=11320,fd=48))
+LISTEN 0      128        127.0.0.1:5939       0.0.0.0:*                                    
+LISTEN 0      511        127.0.0.1:38717      0.0.0.0:*    users:(("kiro",pid=11407,fd=52))
+LISTEN 0      4096         0.0.0.0:8080       0.0.0.0:*                                    
+LISTEN 0      4096       127.0.0.1:39657      0.0.0.0:*    users:(("agy",pid=12231,fd=11)) 
+LISTEN 0      8          127.0.0.1:31694      0.0.0.0:*    users:(("R",pid=12064,fd=4))    
+LISTEN 0      4096         0.0.0.0:5002       0.0.0.0:*                                    
+LISTEN 0      4096         0.0.0.0:5001       0.0.0.0:*                                    
+LISTEN 0      4096           [::1]:631           [::]:*                                    
+LISTEN 0      4096            [::]:22            [::]:*                                    
+LISTEN 0      4096            [::]:80            [::]:*                                    
+LISTEN 0      4096            [::]:443           [::]:*                                    
+LISTEN 0      4096            [::]:8080          [::]:*                                    
+LISTEN 0      4096            [::]:5002          [::]:*                                    
+LISTEN 0      4096            [::]:5001          [::]:*                                    
+
+============================================================
+ss -ulnp   (UDP en escucha)
+============================================================
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                            
+UNCONN 0      0          127.0.0.1:4500       0.0.0.0:*                                      
+UNCONN 0      0        192.168.1.5:4500       0.0.0.0:*                                      
+UNCONN 0      0         172.26.0.1:4500       0.0.0.0:*                                      
+UNCONN 0      0        224.0.0.251:5353       0.0.0.0:*    users:(("chrome",pid=5526,fd=298))
+UNCONN 0      0        224.0.0.251:5353       0.0.0.0:*    users:(("chrome",pid=5526,fd=294))
+UNCONN 0      0        224.0.0.251:5353       0.0.0.0:*    users:(("chrome",pid=5526,fd=281))
+UNCONN 0      0            0.0.0.0:5353       0.0.0.0:*                                      
+UNCONN 0      0         127.0.0.54:53         0.0.0.0:*                                      
+UNCONN 0      0      127.0.0.53%lo:53         0.0.0.0:*                                      
+UNCONN 0      0            0.0.0.0:49228      0.0.0.0:*                                      
+UNCONN 0      0            0.0.0.0:443        0.0.0.0:*                                      
+UNCONN 0      0          127.0.0.1:500        0.0.0.0:*                                      
+UNCONN 0      0        192.168.1.5:500        0.0.0.0:*                                      
+UNCONN 0      0         172.26.0.1:500        0.0.0.0:*                                      
+UNCONN 0      0              [::1]:4500          [::]:*                                      
+UNCONN 0      0               [::]:5353          [::]:*                                      
+UNCONN 0      0               [::]:40838         [::]:*                                      
+UNCONN 0      0               [::]:443           [::]:*                                      
+UNCONN 0      0              [::1]:500           [::]:*                                      
+
+============================================================
+Resumen de estados TCP (ss -s)
+============================================================
+Total: 1276
+TCP:   72 (estab 22, closed 27, orphaned 1, timewait 3)
+
+Transport Total     IP        IPv6
+RAW	  1         0         1        
+UDP	  31        26        5        
+TCP	  45        38        7        
+INET	  77        64        13       
+FRAG	  0         0         0        
+
+
+============================================================
+Estado del firewall
+============================================================
+systemctl is-active ufw      : active
+systemctl is-active firewalld: inactive
+systemctl is-active nftables : inactive
+ufw status / nft list ruleset requieren privilegios de root (sudo no disponible sin contrasena en esta sesion)
+
+============================================================
+Correlacion puerto -> servicio (systemctl / docker ps, sin privilegios)
+============================================================
+ssh.socket           : active (activacion por socket; ssh.service se inicia al conectar)
+docker / containerd  : active / active
+cups                 : active
+avahi-daemon (mDNS)  : active
+teamviewerd          : active
+systemd-resolved     : active
+ipsec (strongSwan)   : active
+--- docker ps (puertos publicados en el host):
+recomendador-caddy-1  0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 0.0.0.0:443->443/udp, [::]:443->443/udp, 2019/tcp
+recomendador-backend-1  8000/tcp
+recomendador-db-1  5432/tcp
+recomendador-frontend-1  8080/tcp
+ml_inference_engine  0.0.0.0:5001->5001/tcp, [::]:5001->5001/tcp
+rasp_agent  0.0.0.0:5002->5002/tcp, [::]:5002->5002/tcp
+waf_modsecurity_crs  0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+juice_shop_target  3000/tcp

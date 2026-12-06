@@ -1,0 +1,15 @@
+=== caso9 — Correlación y priorización de alertas (SIEM) ===
+variante=base quick=True escala=1.0
+
+Métricas:
+  Señales brutas: 3
+  Tras deduplicar: 3
+  Incidentes: 1
+  Incidente principal: 192.168.50.20 · 2 fuentes · score 76 (Alto)
+  Factores del score: {'severidad_max': '4/5 -> 32', 'criticidad_activo': '4/5 -> 24', 'fuentes': '2/3 -> 20'}
+  Ejemplo informe (sev4,crit4,2 fuentes): score 76 (Alto)
+
+Alertas: ninguna
+
+Aserciones de fase:
+  [OK] correlación: incidente sobre 192.168.50.20: 2 fuentes, score 76 (Alto)

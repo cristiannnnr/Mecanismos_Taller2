@@ -1,0 +1,134 @@
+=== Parte II - Prueba real de la API (consentimiento) - 2026-12-02 23:37:50 -05 ===
+Backend: http://127.0.0.1:8000  (uvicorn, FastAPI)   Numero de prueba: +57 300 123 4567
+Herramientas: curl 8.5.0, jq-1.7
+
+
+----------------------------------------------------------------------
+[1] POST /auth/register   (registra numero + consentimiento, genera OTP)
+----------------------------------------------------------------------
+$ curl -s -X POST http://127.0.0.1:8000/auth/register -H 'Content-Type: application/json' -d '{"phone":"+57 300 123 4567","consent_accepted":true}'
+HTTP 200
+{
+  "message": "OTP generado. En producción se enviaría por SMS.",
+  "otp_demo": "571962",
+  "expires_in_minutes": 10
+}
+>> OTP recibido (demo): 571962
+
+----------------------------------------------------------------------
+[2] POST /auth/verify   (verifica OTP, emite token JWT)
+----------------------------------------------------------------------
+$ curl -s -X POST http://127.0.0.1:8000/auth/verify -H 'Content-Type: application/json' -d '{"phone":"+57 300 123 4567","otp":"571962"}'
+HTTP 200
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIrNTcgMzAwIDEyMyA0NTY3IiwiZXhwIjoxNzk2Mjc2MjcxfQ.ajW55_sZY3o_4Q5-IWwfM1wKHRg9om2oRGwjfCL6SsU",
+  "token_type": "bearer",
+  "phone": "+57 300 123 4567"
+}
+>> JWT (primeros 32 car.): eyJhbGciOiJIUzI1NiIsInR5cCI6IkpX...
+
+----------------------------------------------------------------------
+[3] GET /location/current  SIN token   (control de acceso: debe fallar 403)
+----------------------------------------------------------------------
+$ curl -s http://127.0.0.1:8000/location/current/$PHONE        # sin cabecera Authorization
+HTTP 403
+{
+  "detail": "Not authenticated"
+}
+
+----------------------------------------------------------------------
+[4] POST /location/update  (registro 1)   lat=4.6097 lon=-74.0817
+----------------------------------------------------------------------
+HTTP 200
+{
+  "message": "Ubicación registrada",
+  "id": 1
+}
+
+----------------------------------------------------------------------
+[5] POST /location/update  (registro 2)   lat=4.6150 lon=-74.0750
+----------------------------------------------------------------------
+HTTP 200
+{
+  "message": "Ubicación registrada",
+  "id": 2
+}
+
+----------------------------------------------------------------------
+[6] GET /location/current/{phone}   (ultima ubicacion conocida)
+----------------------------------------------------------------------
+HTTP 200
+{
+  "phone": "+57 300 123 4567",
+  "latitude": 4.615,
+  "longitude": -74.075,
+  "accuracy_meters": 8.0,
+  "source": "telegram_bot",
+  "recorded_at": "2026-12-03T04:37:51.952671"
+}
+
+----------------------------------------------------------------------
+[7] GET /location/stats/{phone}   (distancia Haversine, duracion, velocidad)
+----------------------------------------------------------------------
+HTTP 200
+{
+  "total_records": 2,
+  "distance_km": 0.948,
+  "duration_min": 0.0,
+  "avg_speed_kmh": 47536.12,
+  "first_seen": "2026-12-03T04:37:51.880875",
+  "last_seen": "2026-12-03T04:37:51.952671"
+}
+
+----------------------------------------------------------------------
+[8] GET /location/history/{phone}   (historial paginado)
+----------------------------------------------------------------------
+HTTP 200
+{
+  "phone": "+57 300 123 4567",
+  "total": 2,
+  "records": [
+    {
+      "phone": "+57 300 123 4567",
+      "latitude": 4.615,
+      "longitude": -74.075,
+      "accuracy_meters": 8.0,
+      "source": "telegram_bot",
+      "recorded_at": "2026-12-03T04:37:51.952671"
+    },
+    {
+      "phone": "+57 300 123 4567",
+      "latitude": 4.6097,
+      "longitude": -74.0817,
+      "accuracy_meters": 12.5,
+      "source": "app",
+      "recorded_at": "2026-12-03T04:37:51.880875"
+    }
+  ]
+}
+
+----------------------------------------------------------------------
+[9] POST /geofence/set   (zona 4.6097,-74.0817 radio 500 m)
+----------------------------------------------------------------------
+HTTP 200
+{
+  "message": "Geofence definido: 4.6097,-74.0817 r=500.0m"
+}
+
+----------------------------------------------------------------------
+[10] PATCH /auth/toggle-tracking?enabled=false   (el titular pausa su rastreo)
+----------------------------------------------------------------------
+HTTP 200
+{
+  "tracking_enabled": false
+}
+
+----------------------------------------------------------------------
+[11] POST /location/update con rastreo pausado   (control: debe fallar 403)
+----------------------------------------------------------------------
+HTTP 403
+{
+  "detail": "Rastreo desactivado por el usuario"
+}
+
+=== Fin de la prueba de la API ===

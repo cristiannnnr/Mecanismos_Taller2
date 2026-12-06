@@ -1,0 +1,42 @@
+============================================================================================
+CASO 1 - TCP SYN Flood  |  filtro: tcp.flags.syn == 1 && tcp.flags.ack == 0
+============================================================================================
+Archivo   : caso1_synflood_lab.pcap
+Tamano    : 272 254 bytes
+SHA-256   : a28678760a655d13945d1588ac033784193b2fca43c886bf448af85eb6d31950
+Paquetes  : 3889    Duracion: 9.938 s    Enlace: Ethernet
+
+--- Conteo por tipo de segmento -----------------------------------------------------------
+SYN (sin ACK)            : 3847
+SYN/ACK del servidor     : 42
+ACK final (3er paso)     : 0   -> handshakes completados en la captura: 0
+Relacion SYN : SYN/ACK   : 91.6 : 1
+
+--- Ventanas de 1 s (SYN / SYN-ACK / ACK) -------------------------------------------------
+  t= 0-1  s   SYN= 404   SYN/ACK= 4   ACK=0   ########################################
+  t= 1-2  s   SYN= 409   SYN/ACK= 1   ACK=0   ########################################
+  t= 2-3  s   SYN= 386   SYN/ACK= 3   ACK=0   ######################################
+  t= 3-4  s   SYN= 357   SYN/ACK= 4   ACK=0   ###################################
+  t= 4-5  s   SYN= 359   SYN/ACK= 3   ACK=0   ###################################
+  t= 5-6  s   SYN= 364   SYN/ACK= 7   ACK=0   ####################################
+  t= 6-7  s   SYN= 410   SYN/ACK= 6   ACK=0   #########################################
+  t= 7-8  s   SYN= 351   SYN/ACK= 7   ACK=0   ###################################
+  t= 8-9  s   SYN= 433   SYN/ACK= 4   ACK=0   ###########################################
+  t= 9-10 s   SYN= 374   SYN/ACK= 3   ACK=0   #####################################
+
+--- Origenes ------------------------------------------------------------------------------
+IP origen distintas      : 3752  (rango 10.0.0.0/16, destino unico 192.168.50.20:80)
+IP con 1 solo SYN        : 3658  (97.5 %)   con 2: 93   con 3: 1
+TTL observados           : 48-127  (80 valores distintos)
+Opciones TCP en los SYN  : 0 bytes (ninguna; sin MSS)   Ventana: {8192}
+Tasa media               : 387 SYN/s durante 9.9 s
+
+--- Primeros paquetes que cumplen el filtro -----------------------------------------------
+   No.  Tiempo(s)  Origen          Destino         Prot Long  Info
+     1   0.000000  10.0.120.130    192.168.50.20   TCP    54  61830 > 80 [SYN] Seq=149690573 Win=8192 Len=0
+     2   0.013976  10.0.36.64      192.168.50.20   TCP    54  56620 > 80 [SYN] Seq=1818173253 Win=8192 Len=0
+     3   0.018656  10.0.65.104     192.168.50.20   TCP    54  36184 > 80 [SYN] Seq=368247394 Win=8192 Len=0
+     4   0.020642  10.0.7.212      192.168.50.20   TCP    54  53327 > 80 [SYN] Seq=1416186938 Win=8192 Len=0
+     5   0.025003  10.0.31.77      192.168.50.20   TCP    54  30036 > 80 [SYN] Seq=4195779083 Win=8192 Len=0
+     6   0.027402  10.0.34.229     192.168.50.20   TCP    54  33156 > 80 [SYN] Seq=1126627218 Win=8192 Len=0
+     7   0.034290  10.0.15.71      192.168.50.20   TCP    54  32064 > 80 [SYN] Seq=502244941 Win=8192 Len=0

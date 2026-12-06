@@ -1,0 +1,20 @@
+=== caso10 — XMPP y TLS: auditoría del transporte cifrado ===
+variante=hardened quick=True escala=1.0
+
+Métricas:
+  Perfil: hardened
+  Alcanzable: True
+  Versión TLS negociada: TLSv1.3
+  Suite: TLS_AES_256_GCM_SHA384
+  Subject: CN=lab.internal
+  Issuer: CN=Lab Internal CA
+  Vence: 2027-03-06T07:11:41+00:00
+  Vencido: False
+  Autofirmado: False
+  Checklist: {'TLS >= 1.2 (conexión actual)': True, 'No acepta TLS 1.0/1.1': True, 'Certificado vigente': True, 'Cadena de confianza (no autofirmado)': True, 'Nombre coincide (lab.internal)': True}
+  Veredicto: APROBADO
+
+Alertas: ninguna
+
+Aserciones de fase:
+  [OK] auditoría: perfil hardened ⇒ veredicto=APROBADO, cert vigente y con cadena

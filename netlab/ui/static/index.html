@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>netlab — visor en tiempo real</title>
+<style>
+  :root {
+    --bg:#0f0f1a; --panel:#1a1a2e; --panel2:#15152a; --ink:#e0e0e0; --muted:#8a8aa5;
+    --accent:#a78bfa; --ok:#22c55e; --warn:#f59e0b; --crit:#ef4444; --net:#38bdf8; --edge:#2a2a4a;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
+  header { background:var(--panel); border-bottom:1px solid var(--edge); padding:10px 16px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:16px; font-weight:600; color:#fff; }
+  header h1 small { color:var(--accent); font-weight:400; }
+  .pill { font-size:12px; padding:3px 9px; border-radius:999px; background:var(--panel2); border:1px solid var(--edge); color:var(--muted); }
+  .pill b { color:var(--ink); }
+  #phase { color:var(--accent); }
+  #conn.on { color:var(--ok); } #conn.off { color:var(--crit); }
+  nav { display:flex; gap:2px; background:var(--panel2); padding:0 12px; border-bottom:1px solid var(--edge); }
+  nav button { background:none; border:none; color:var(--muted); padding:10px 16px; cursor:pointer; font-size:13px; border-bottom:2px solid transparent; }
+  nav button.active { color:#fff; border-bottom-color:var(--accent); }
+  main { padding:14px 16px; }
+  .tab { display:none; } .tab.active { display:block; }
+  .bar { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center; }
+  input#filter { flex:1; min-width:280px; background:var(--panel2); border:1px solid var(--edge); color:var(--ink); padding:8px 10px; border-radius:6px; font-family:ui-monospace,monospace; font-size:13px; }
+  input#filter.err { border-color:var(--crit); }
+  button.fbtn { background:var(--panel2); border:1px solid var(--edge); color:var(--net); padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px; }
+  button.fbtn:hover { border-color:var(--accent); color:#fff; }
+  table { width:100%; border-collapse:collapse; font-family:ui-monospace,monospace; font-size:12.5px; }
+  th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--edge); white-space:nowrap; }
+  th { color:var(--muted); position:sticky; top:0; background:var(--panel); }
+  .pkts { max-height:68vh; overflow:auto; border:1px solid var(--edge); border-radius:6px; }
+  tr.syn td { color:var(--crit); } tr.synack td { color:var(--warn); } tr.rst td { color:#fb7185; }
+  tr.dns td { color:var(--net); } tr.icmp td { color:#f0abfc; }
+  .kv { border:1px solid var(--edge); border-radius:6px; overflow:hidden; }
+  .kv div { display:flex; border-bottom:1px solid var(--edge); }
+  .kv div:last-child { border-bottom:none; }
+  .kv .k { width:260px; color:var(--muted); padding:7px 10px; background:var(--panel2); }
+  .kv .v { padding:7px 10px; font-family:ui-monospace,monospace; }
+  .alert { border-left:3px solid var(--crit); background:var(--panel2); padding:9px 12px; margin-bottom:8px; border-radius:0 6px 6px 0; }
+  .alert.media { border-left-color:var(--warn); } .alert.baja { border-left-color:var(--net); }
+  .alert .sev { font-size:11px; text-transform:uppercase; color:var(--crit); font-weight:700; }
+  .alert.media .sev { color:var(--warn); }
+  .alert .hr { font-size:11px; color:var(--accent); margin-top:3px; }
+  canvas { width:100%; max-width:960px; background:var(--panel2); border:1px solid var(--edge); border-radius:6px; }
+  .legend { display:flex; gap:14px; margin:8px 0; font-size:12px; flex-wrap:wrap; }
+  .legend span { display:flex; align-items:center; gap:5px; }
+  .legend i { width:11px; height:11px; border-radius:2px; display:inline-block; }
+  .cmd { background:#0a0a14; border:1px solid var(--edge); border-radius:6px; padding:8px 10px; font-family:ui-monospace,monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:10px; margin-bottom:6px; }
+  .cmd code { color:var(--net); word-break:break-all; }
+  .cmd button { background:var(--panel); border:1px solid var(--edge); color:var(--muted); border-radius:5px; cursor:pointer; padding:2px 8px; font-size:11px; }
+  .doc { max-width:900px; line-height:1.55; }
+  .doc h1,.doc h2,.doc h3 { color:#fff; margin:16px 0 8px; }
+  .doc h1 { font-size:20px; } .doc h2 { font-size:17px; } .doc h3 { font-size:15px; }
+  .doc p,.doc li { margin:6px 0; } .doc ul,.doc ol { padding-left:22px; }
+  .doc code { background:#0a0a14; padding:1px 5px; border-radius:4px; color:var(--net); font-size:12.5px; }
+  .doc pre { background:#0a0a14; border:1px solid var(--edge); border-radius:6px; padding:10px; overflow:auto; margin:8px 0; }
+  .doc table td,.doc table th { border:1px solid var(--edge); }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>netlab <small id="title">visor en tiempo real</small></h1>
+  <span class="pill">Fase: <b id="phase">—</b></span>
+  <span class="pill">Paquetes: <b id="seq">0</b></span>
+  <span class="pill">Capturados: <b id="cap-seen">0</b> · Perdidos: <b id="cap-drop">0</b></span>
+  <span class="pill">WS: <b id="conn" class="off">desconectado</b></span>
+</header>
+<nav>
+  <button data-tab="pkts" class="active">Paquetes</button>
+  <button data-tab="charts">Gráficas</button>
+  <button data-tab="metrics">Métricas</button>
+  <button data-tab="alerts">Alertas <span id="alert-count"></span></button>
+  <button data-tab="doc">Explicación</button>
+</nav>
+<main>
+  <section id="tab-pkts" class="tab active">
+    <div class="bar">
+      <input id="filter" placeholder='Filtro tipo Wireshark, p. ej. tcp.flags.syn==1 && tcp.flags.ack==0' />
+      <span id="filter-msg" class="muted"></span>
+    </div>
+    <div class="bar" id="presets"></div>
+    <div class="pkts">
+      <table>
+        <thead><tr><th>No.</th><th>Tiempo</th><th>Origen</th><th>Destino</th><th>Pr</th><th>Long</th><th>Info</th></tr></thead>
+        <tbody id="pkt-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-charts" class="tab">
+    <div class="legend" id="legend"></div>
+    <canvas id="chart" width="960" height="320"></canvas>
+    <p class="muted" style="margin-top:8px">Paquetes por segundo por protocolo (ventana de 60 s).</p>
+  </section>
+
+  <section id="tab-metrics" class="tab">
+    <div class="kv" id="metrics"></div>
+  </section>
+
+  <section id="tab-alerts" class="tab">
+    <div id="alerts"><p class="muted">Sin alertas todavía.</p></div>
+  </section>
+
+  <section id="tab-doc" class="tab">
+    <div id="cmds"></div>
+    <div class="doc" id="doc"><p class="muted">Cargando explicación…</p></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const PROTO_COLORS = { TCP:"#38bdf8", UDP:"#a78bfa", ICMP:"#f0abfc", "non-IP":"#64748b", _all:"#e0e0e0" };
+
+// Tabs
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  $("#tab-" + b.dataset.tab).classList.add("active");
+});
+
+// Packet rows
+const rowClass = p => {
+  if (p.proto === "TCP") {
+    if (p.flags === 2) return "syn";
+    if (p.flags === 18) return "synack";
+    if (p.flags & 4) return "rst";
+  }
+  if (p.is_dns) return "dns";
+  if (p.proto === "ICMP") return "icmp";
+  return "";
+};
+const pktBody = $("#pkt-body");
+let rowCount = 0;
+function addPackets(pkts) {
+  for (const p of pkts) {
+    const tr = document.createElement("tr");
+    tr.className = rowClass(p);
+    const src = p.sport != null ? `${p.ip_src}:${p.sport}` : (p.ip_src || p.eth_src);
+    const dst = p.dport != null ? `${p.ip_dst}:${p.dport}` : (p.ip_dst || p.eth_dst);
+    tr.innerHTML = `<td>${p.n}</td><td>${p.ts.toFixed(3)}</td><td>${src}</td><td>${dst}</td><td>${p.proto}</td><td>${p.length}</td><td>${(p.summary||"").replace(/</g,"&lt;")}</td>`;
+    pktBody.appendChild(tr);
+    rowCount++;
+  }
+  while (rowCount > 1200) { pktBody.removeChild(pktBody.firstChild); rowCount--; }
+  const box = $(".pkts");
+  box.scrollTop = box.scrollHeight;
+}
+
+// Metrics
+function renderMetrics(m) {
+  const el = $("#metrics");
+  const keys = Object.keys(m);
+  if (!keys.length) { el.innerHTML = '<div><span class="k">—</span><span class="v muted">sin métricas aún</span></div>'; return; }
+  el.innerHTML = keys.map(k => {
+    let v = m[k];
+    if (typeof v === "object") v = JSON.stringify(v);
+    return `<div><span class="k">${k}</span><span class="v">${String(v).replace(/</g,"&lt;")}</span></div>`;
+  }).join("");
+}
+
+// Alerts
+let lastAlertCount = 0;
+function renderAlerts(alerts) {
+  const el = $("#alerts");
+  if (!alerts.length) { el.innerHTML = '<p class="muted">Sin alertas todavía.</p>'; }
+  else {
+    el.innerHTML = alerts.map(a => `
+      <div class="alert ${a.severity||'media'}">
+        <div class="sev">${a.rule_id||''} · ${a.severity||''} · ${a.wall||''}</div>
+        <div>${(a.summary||"").replace(/</g,"&lt;")}</div>
+        ${a.requires_human_review ? '<div class="hr">▸ requiere revisión humana</div>' : ''}
+      </div>`).join("");
+  }
+  $("#alert-count").textContent = alerts.length ? `(${alerts.length})` : "";
+}
+
+// Chart
+function drawChart(chart) {
+  const cv = $("#chart"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, pad = 34;
+  ctx.clearRect(0,0,W,H);
+  const secs = chart.seconds || [];
+  const series = chart.series || {};
+  if (!secs.length) return;
+  let max = 1;
+  for (const k in series) if (k !== "_all") for (const v of series[k]) max = Math.max(max, v);
+  // axes
+  ctx.strokeStyle = "#2a2a4a"; ctx.lineWidth = 1; ctx.beginPath();
+  ctx.moveTo(pad,8); ctx.lineTo(pad,H-pad); ctx.lineTo(W-8,H-pad); ctx.stroke();
+  ctx.fillStyle = "#8a8aa5"; ctx.font = "11px monospace";
+  ctx.fillText(max, 2, 14); ctx.fillText("0", 18, H-pad+2);
+  const x = i => pad + (W-pad-12) * (secs.length<=1?0:i/(secs.length-1));
+  const y = v => (H-pad) - (H-pad-12) * (v/max);
+  const legend = [];
+  for (const k in series) {
+    if (k === "_all") continue;
+    const color = PROTO_COLORS[k] || "#94a3b8";
+    legend.push(`<span><i style="background:${color}"></i>${k}</span>`);
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+    series[k].forEach((v,i) => { const px=x(i), py=y(v); i?ctx.lineTo(px,py):ctx.moveTo(px,py); });
+    ctx.stroke();
+  }
+  $("#legend").innerHTML = legend.join("");
+}
+
+// Minimal Markdown
+function md(src) {
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const lines = src.split("\n"); let html="", i=0;
+  while (i < lines.length) {
+    let l = lines[i];
+    if (/^```/.test(l)) { let buf=[]; i++; while(i<lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; html+=`<pre><code>${esc(buf.join("\n"))}</code></pre>`; continue; }
+    if (/^\|/.test(l)) { let rows=[]; while(i<lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+      rows = rows.filter(r => !/^\|[\s|:-]+\|?$/.test(r));
+      html += "<table>" + rows.map((r,ri)=>{ const cells=r.split("|").slice(1,-1); const tag=ri===0?"th":"td";
+        return "<tr>"+cells.map(c=>`<${tag}>${inline(esc(c.trim()))}</${tag}>`).join("")+"</tr>"; }).join("") + "</table>"; continue; }
+    const h = l.match(/^(#{1,4})\s+(.*)/);
+    if (h) { const n=h[1].length; html+=`<h${n}>${inline(esc(h[2]))}</h${n}>`; i++; continue; }
+    if (/^[-*]\s+/.test(l)) { let items=[]; while(i<lines.length && /^[-*]\s+/.test(lines[i])) items.push(lines[i++].replace(/^[-*]\s+/,"")); html+="<ul>"+items.map(x=>`<li>${inline(esc(x))}</li>`).join("")+"</ul>"; continue; }
+    if (l.trim()==="") { i++; continue; }
+    html += `<p>${inline(esc(l))}</p>`; i++;
+  }
+  return html;
+  function inline(s){ return s.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>"); }
+}
+
+// Commands + doc
+let docLoaded = null;
+function renderCmds(meta) {
+  const cmds = (meta.wireshark||[]).filter(Boolean);
+  $("#cmds").innerHTML = cmds.map(c => `<div class="cmd"><code>${String(c).replace(/</g,"&lt;")}</code><button onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent)">copiar</button></div>`).join("");
+  if (meta.case && docLoaded !== meta.case) {
+    docLoaded = meta.case;
+    fetch("/api/doc/" + meta.case).then(r=>r.text()).then(t=>{ $("#doc").innerHTML = md(t); });
+  }
+}
+
+// Presets
+let presetsRendered = false;
+function renderPresets(filters) {
+  if (presetsRendered || !filters.length) return;
+  presetsRendered = true;
+  $("#presets").innerHTML = filters.map(f => `<button class="fbtn" data-expr="${f.expr.replace(/"/g,'&quot;')}">${f.nombre}</button>`).join("")
+    + `<button class="fbtn" data-expr="">(limpiar)</button>`;
+  $("#presets").querySelectorAll("button").forEach(b => b.onclick = () => { $("#filter").value = b.dataset.expr; sendFilter(); });
+}
+
+// WebSocket
+let ws, filterTimer;
+function sendFilter(){ if (ws && ws.readyState===1) ws.send(JSON.stringify({type:"filter", value:$("#filter").value})); }
+$("#filter").addEventListener("input", () => { clearTimeout(filterTimer); filterTimer=setTimeout(sendFilter, 250); });
+
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => { $("#conn").textContent="conectado"; $("#conn").className="on"; sendFilter(); };
+  ws.onclose = () => { $("#conn").textContent="desconectado"; $("#conn").className="off"; setTimeout(connect, 1000); };
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.type === "filter_ok") { $("#filter").classList.remove("err"); $("#filter-msg").textContent=""; return; }
+    if (m.type === "filter_err") { $("#filter").classList.add("err"); $("#filter-msg").textContent=m.error; return; }
+    if (m.type !== "tick") return;
+    $("#seq").textContent = m.seq;
+    $("#phase").textContent = m.phase.name + (m.phase.note ? " — " + m.phase.note : "");
+    $("#cap-seen").textContent = m.capture.seen || m.seq;
+    $("#cap-drop").textContent = m.capture.dropped || 0;
+    if (m.meta.title) { $("#title").textContent = m.meta.title; document.title = "netlab — " + m.meta.title; }
+    renderPresets(m.meta.filters||[]);
+    renderCmds(m.meta);
+    if (m.packets && m.packets.length) addPackets(m.packets);
+    renderMetrics(m.metrics||{});
+    renderAlerts(m.alerts||[]);
+    drawChart(m.chart||{});
+  };
+}
+connect();
+</script>
+</body>
+</html>

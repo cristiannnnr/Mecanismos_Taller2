@@ -1,0 +1,14 @@
+=== caso4 — Detección de anomalías IA/ML sobre características en vivo ===
+variante=base quick=True escala=1.0
+
+Métricas:
+  Ventanas (host×1s): 12
+  Ventanas benignas (entrenamiento): 3
+  Anomalías Isolation Forest: 6
+  Anomalías línea base z-score: 10
+  Top anómalas (host/ventana/score): ['192.168.50.10 w0 IF=0.521 z=999.0', '192.168.50.100 w9 IF=0.492 z=999.0', '192.168.50.100 w11 IF=0.492 z=999.0', '192.168.50.10 w3 IF=0.471 z=999.0', '192.168.50.10 w5 IF=0.471 z=999.0']
+
+Alertas: ninguna
+
+Aserciones de fase:
+  [OK] evaluación: ventanas=12, benignas(train)=3, anomalías IForest=6, z-score=10

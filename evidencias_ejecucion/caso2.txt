@@ -1,0 +1,31 @@
+============================================================================================
+CASO 2 - DNS tunneling  |  filtro: udp.port == 53 && dns
+============================================================================================
+Archivo   : caso2_dnstunnel_lab.pcap
+Tamano    : 115 640 bytes
+SHA-256   : df946077e9557e9255c5b36b5f48d56dc203e542d488b1e1a107e529fbdb97f6
+Paquetes  : 847    Duracion: 121.651 s    Enlace: Ethernet
+
+--- Volumen -------------------------------------------------------------------------------
+Consultas DNS            : 847   Respuestas en la captura: 0
+Cliente -> resolver      : {'192.168.50.10'} -> {'192.168.50.53'} (UDP/53)
+Tasa                     : 6.96 consultas/s = 418 consultas/min
+Tipos de registro        : TXT=847
+Dominios base            : {'exfil-test.lab.internal': 847}
+
+--- Primera etiqueta (subdominio) ---------------------------------------------------------
+Longitud (caracteres)    : min=36  media=36.5  max=38
+Entropia de Shannon      : min=4.09  media=4.35  max=4.58 bits/caracter
+Etiquetas distintas      : 256 de 847
+Referencia (nombres comunes ['www', 'mail', 'intranet', 'servidor-web', 'dns1']): longitud media 6.2, entropia media 1.95
+
+--- Muestra de consultas y decodificacion Base64 de la primera etiqueta -------------------
+  No. Tiempo(s)  Tipo Consulta                                                         Decodificado
+    1     0.000  TXT  dGhpcyBpcyB0ZXN0IGRhdGEgY2h1bmsgMDAxAA.exfil-test.lab.internal   this is test data chunk 001\x00
+    2     0.033  TXT  aGVsbG8gd29ybGQgdHVubmVsaW5nIGRhdGEB.exfil-test.lab.internal     hello world tunneling data\x01
+    3     0.110  TXT  ZXhmaWx0cmF0aW9uIHBheWxvYWQgYmxvY2sC.exfil-test.lab.internal     exfiltration payload block\x02
+    4     0.292  TXT  Y29tbWFuZCBhbmQgY29udHJvbCBiZWFjb24D.exfil-test.lab.internal     command and control beacon\x03
+    5     0.493  TXT  dGhpcyBpcyB0ZXN0IGRhdGEgY2h1bmsgMDAxBA.exfil-test.lab.internal   this is test data chunk 001\x04
+    6     0.519  TXT  aGVsbG8gd29ybGQgdHVubmVsaW5nIGRhdGEF.exfil-test.lab.internal     hello world tunneling data\x05
+    7     0.595  TXT  ZXhmaWx0cmF0aW9uIHBheWxvYWQgYmxvY2sG.exfil-test.lab.internal     exfiltration payload block\x06
+    8     0.872  TXT  Y29tbWFuZCBhbmQgY29udHJvbCBiZWFjb24H.exfil-test.lab.internal     command and control beacon\x07

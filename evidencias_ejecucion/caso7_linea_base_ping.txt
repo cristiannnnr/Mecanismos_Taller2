@@ -1,0 +1,11 @@
+=== Caso 7 - linea base de ping de diagnostico legitimo (solo loopback) - 2026-12-02 23:32:04 -05 ===
+$ ping -c 4 127.0.0.1
+PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.103 ms
+64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.119 ms
+64 bytes from 127.0.0.1: icmp_seq=3 ttl=64 time=0.067 ms
+64 bytes from 127.0.0.1: icmp_seq=4 ttl=64 time=0.078 ms
+
+--- 127.0.0.1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3080ms
+rtt min/avg/max/mdev = 0.067/0.091/0.119/0.020 ms

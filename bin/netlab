@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Lanzador de netlab: funciona desde cualquier directorio, usa el .venv del proyecto.
+#
+#   bin/netlab doctor
+#   bin/netlab lab up            (pide tu contraseña de sudo si hace falta)
+#   bin/netlab run caso7 --quick --wireshark
+#
+# También sirve con sudo:  sudo bin/netlab lab up
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PY="$ROOT/.venv/bin/python"
+if [ ! -x "$PY" ]; then
+    PY="$(command -v python3 || true)"
+fi
+if [ -z "${PY:-}" ]; then
+    echo "netlab: no encuentro Python (ni $ROOT/.venv/bin/python ni python3)" >&2
+    exit 127
+fi
+
+# Como root (sudo) no se deben escribir archivos .pyc dentro del repositorio.
+if [ "$(id -u)" = "0" ]; then
+    export PYTHONDONTWRITEBYTECODE=1
+fi
+
+cd "$ROOT"
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PY" -m netlab "$@"

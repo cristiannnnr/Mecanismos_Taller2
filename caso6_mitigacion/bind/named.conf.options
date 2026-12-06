@@ -1,0 +1,16 @@
+acl trusted_clients {
+    localhost;
+    192.168.50.0/24;
+};
+
+options {
+    recursion yes;
+    allow-query { trusted_clients; };
+    allow-recursion { trusted_clients; };
+    allow-query-cache { trusted_clients; };
+    minimal-responses yes;
+    rate-limit {
+        responses-per-second 10;
+        window 5;
+    };
+};

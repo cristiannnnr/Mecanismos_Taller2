@@ -1,0 +1,44 @@
+============================================================================================
+Verificacion de integridad - SHA-256 de las evidencias
+============================================================================================
+Archivo                                          Bytes  SHA-256
+cap_caso1_analisis_pcap.png                     456758  d9f8fbaa37e74cdcdbf3cca9c3b9de298027b6c13a770b7f53e37cb22b30d6f4
+cap_caso2_analisis_pcap.png                     419140  57057afc8d54f5f1cff78d70273fae0ac1536216ae7756d08b5b959097e46ea0
+cap_caso3_netstat_equipo_real.png               259489  e36eef4d9a3a1e9a7dce29734e6974f86eb91b00fd06e917916382df1d082f75
+cap_caso4_comparacion_linea_base.png            145979  5950fbbef56e4990c53696cbf4ccadf9d1c76aeda6610364a2792dd93b27f563
+cap_caso4_ejecucion_iforest.png                 233420  060a459b2827bd668c076f811638b350e498d751218c50848e0cd63d66e83595
+cap_caso5_analisis_pcap.png                     447457  71b9fe3a3d0a3ecb60e64dc7fa68d8e5173df3e546d944fb42eb162cd4afc677
+cap_caso7_analisis_pcap.png                     421795  3ee84539b98841b8337a7eeb88e62dcb2178367fc95f48eae34e69b0307e86c0
+cap_caso8_analisis_pcap.png                     441818  a5d4b9cd576afbdf80a2adfd3ee76d24fc4bf0a1e1e23b8e6c11fc73dd00206e
+cap_parte2_base_datos.png                       140181  5f955fd5639fdfc4ddba95f79351ab403bbd1cc1893ae0fb8de03420097dc3ce
+cap_parte2_frontend_panel.png                   171410  bb21a3d3400fbea6bc45caf11b815881975d354c1b4168660fe084df4d38a315
+caso10_fig1_tls_analisis.png                    140982  88acdf2e4469c8e126a4583b5320ff0da48c591bf22f1b3aa18e253baed46842
+caso1_fig1_syn_temporal_topsources.png          140222  be49b0bcc6b90b43eba92fc0afa000e34993881b2e834283c7a23f22f6c98124
+caso1_fig2_netstat_estados.png                   69748  03ed80a02e7d04e9acbb5f078681e4993f980220adb05845e20af9f1a5169b91
+caso1_fig3_pcap_syn_por_segundo.png              93535  fdbdbd70f60c1c5e18303cda326e96c23fc62f7fe07543d57d7840c750d3cab3
+caso1_synflood_lab.pcap                         272254  a28678760a655d13945d1588ac033784193b2fca43c886bf448af85eb6d31950
+caso2_dnstunnel_lab.pcap                        115640  df946077e9557e9255c5b36b5f48d56dc203e542d488b1e1a107e529fbdb97f6
+caso2_fig1_dns_analisis.png                     124317  ba24c6d66d4af2f306f62838142fe859f463683219544b6edcbb26bcfd7fe1fc
+caso2_fig2_tabla_dominios.png                    81600  47976ef7dcf49dc5ff35658160f81706a54f440aec2427c6de9df2c7d3f2179b
+caso2_fig3_pcap_dns_tasa_entropia.png            89126  43b81df8e0296c87ac397a1002841fc62a920f7f5937861b4dcf2a29cb537cd6
+caso3_fig1_riesgo_inventario.png                156404  fe069ad64c7a9f5b18190b35fadb68538bc3797ee6a120fe5e1c1256b5e4c875
+caso3_fig2_auth_log.png                          98688  17f1c3f7e4f33f1c825f66d2b0fa9412ccef5dedebce0d94cb44c4acd0504dae
+caso4_fig1_resultados_iforest.png               187883  1931ae7680621b56b5ff24302ae599f739fff754c2c860e879f3eb4ab758d398
+caso4_fig2_comparacion_linea_base.png           100512  42b3c382d9a9765cc2158d70c740d2b0c33647461b42d24c56cb1667983e398c
+caso4_ml_resultados.png                         175161  e3e4849a5d68eebfdb1b5cc9e328308aa2688428463a89cdc84f001fcc337cc4
+caso5_fig1_rst_analisis.png                     144382  d0f04c314837cf1ed8d1835446ce42aa783db8ba0102bdf14786953c9cd4c5ed
+caso5_fig2_pcap_rst_inactividad.png             107098  f2bff3a93ee99d4f7b6a192c4f886b7bb1f26cf1817ea7be39edc0ba5df8d099
+caso5_tcpreset_lab.pcap                          65544  7e31f67e737c3975484219f31067952f278369c5a9ea1123a5439a938ecdecbb
+caso6_fig1_reflexion_amplificacion.png          183934  14e5ce4f3b0d4993d36138d705aa01e2e666a07988299698c06c7cf4d4b05ecf
+caso6_fig2_bind_config.png                       57979  7f137c72948f8e8d703940f2dc70997050f646244775b3d09846d34301f9adde
+caso7_fig1_icmp_analisis.png                    112705  a1d994f43b177e57e4639554077e9204ec120425c0666fc3a2bfbd58d8d6959d
+caso7_fig2_pcap_icmp_tasa_patron.png            112841  34f54823be225af58b2809e99eea21588bc2bafdccb7de5b7667e93e59a55dc0
+caso7_icmp_lab.pcap                            5163774  318601c9070ecd4928e5424e2d721e42737c4013a95c2f0fe30621843244f93b
+caso8_fig1_scan_puertos.png                     141872  e2e1b9c1a8e11e27fff52edc94d21fbe9c7bdca5e4ade284f8abe96cb268b776
+caso8_fig2_pcap_barrido_puertos.png              99134  b92f716e94ba9a356e181140a1ee87717af117ca298d5bdd358a4d1a9c17257e
+caso8_portscan_lab.pcap                        9174924  f0f0436c39121ac1b459674f70e2faaf5d7273366627d56911429acba7bd28b0
+caso9_fig1_correlacion_alertas.png              297379  292fc05152cba03e6b35cfd4a8422bce70db721ee4836edcf68a710f9c2904d1
+caso9_fig2_pipeline.png                          60455  0ece8e2286dcdd8d194290cca2b71654d070c692b0bb3cdafd4a1066df954517
+parte2_sistema_funcionando.png                  167659  8b587cfc0e2abcd9435772bd158e164ac28e991220c5f6fe3f9556d438a03d18
+sistema_netstat.txt                              12618  d242c64d209fab4eceaf3083ef6cb602751102362badee7c6aef5911162e78da
+sistema_netstat_captura.png                     134685  9a179bdd1e6f6694202a9996712e5512fd52153debea0f19767f7e436aaea477

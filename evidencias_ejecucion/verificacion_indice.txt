@@ -1,0 +1,46 @@
+Indice: evidencias/00_INDICE_HASHES_v2.txt  (40 archivos)
+Archivo                                        Bytes Bytes indice  Resultado
+--------------------------------------------------------------------------------------------
+cap_caso1_analisis_pcap.png                   456758       450988  METADATO PNG
+cap_caso2_analisis_pcap.png                   419140       413370  METADATO PNG
+cap_caso3_netstat_equipo_real.png             259489       253719  METADATO PNG
+cap_caso4_comparacion_linea_base.png          145979       140209  METADATO PNG
+cap_caso4_ejecucion_iforest.png               233420       227650  METADATO PNG
+cap_caso5_analisis_pcap.png                   447457       441687  METADATO PNG
+cap_caso7_analisis_pcap.png                   421795       416025  METADATO PNG
+cap_caso8_analisis_pcap.png                   441818       436048  METADATO PNG
+cap_parte2_base_datos.png                     140181       134411  METADATO PNG
+cap_parte2_frontend_panel.png                 171410       165640  METADATO PNG
+caso10_fig1_tls_analisis.png                  140982       140982  IDENTICO
+caso1_fig1_syn_temporal_topsources.png        140222       140222  IDENTICO
+caso1_fig2_netstat_estados.png                 69748        69748  IDENTICO
+caso1_fig3_pcap_syn_por_segundo.png            93535        87765  METADATO PNG
+caso1_synflood_lab.pcap                       272254       272254  IDENTICO
+caso2_dnstunnel_lab.pcap                      115640       115640  IDENTICO
+caso2_fig1_dns_analisis.png                   124317       124317  IDENTICO
+caso2_fig2_tabla_dominios.png                  81600        81600  IDENTICO
+caso2_fig3_pcap_dns_tasa_entropia.png          89126        83356  METADATO PNG
+caso3_fig1_riesgo_inventario.png              156404       156404  IDENTICO
+caso3_fig2_auth_log.png                        98688        98688  IDENTICO
+caso4_fig1_resultados_iforest.png             187883       182113  METADATO PNG
+caso4_fig2_comparacion_linea_base.png         100512        94742  METADATO PNG
+caso4_ml_resultados.png                       175161       175161  IDENTICO
+caso5_fig1_rst_analisis.png                   144382       144382  IDENTICO
+caso5_fig2_pcap_rst_inactividad.png           107098       101328  METADATO PNG
+caso5_tcpreset_lab.pcap                        65544        65544  IDENTICO
+caso6_fig1_reflexion_amplificacion.png        183934       183934  IDENTICO
+caso6_fig2_bind_config.png                     57979        57979  IDENTICO
+caso7_fig1_icmp_analisis.png                  112705       112705  IDENTICO
+caso7_fig2_pcap_icmp_tasa_patron.png          112841       107071  METADATO PNG
+caso7_icmp_lab.pcap                          5163774      5163774  IDENTICO
+caso8_fig1_scan_puertos.png                   141872       141872  IDENTICO
+caso8_fig2_pcap_barrido_puertos.png            99134        93364  METADATO PNG
+caso8_portscan_lab.pcap                      9174924      9174924  IDENTICO
+caso9_fig1_correlacion_alertas.png            297379       297379  IDENTICO
+caso9_fig2_pipeline.png                        60455        60455  IDENTICO
+parte2_sistema_funcionando.png                167659       167659  IDENTICO
+sistema_netstat.txt                            12618        12812  FIN DE LINEA
+sistema_netstat_captura.png                   134685       134685  IDENTICO
+--------------------------------------------------------------------------------------------
+Resumen: IDENTICO=22   METADATO PNG=17   FIN DE LINEA=1   DIFERENTE=0   FALTA=0
+Integridad del contenido: CONFIRMADA (ningun archivo con contenido distinto)

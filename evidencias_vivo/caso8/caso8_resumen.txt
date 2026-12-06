@@ -1,0 +1,18 @@
+=== caso8 — Escaneo de puertos y fingerprinting ===
+variante=base quick=True escala=1.0
+
+Métricas:
+  SYN enviados: 354
+  Puertos destino distintos: 304
+  Rango de puertos: 1-8443
+  Orden: no secuencial
+  RST/ACK (cerrado): 304
+  SYN/ACK (abierto): 7
+  Puertos abiertos: [21, 22, 80, 443, 3306, 8080, 8443]
+
+Alertas:
+  [media] LAB-08: Escaneo de puertos: un origen contactó 304 puertos distintos; 7 abiertos.
+
+Aserciones de fase:
+  [OK] evento: puertos abiertos detectados=[21, 22, 80, 443, 3306, 8080, 8443] (esperados [21, 22, 80, 443, 3306, 8080, 8443])
+  [OK] mitigación: regla nft de bloqueo del origen: presente

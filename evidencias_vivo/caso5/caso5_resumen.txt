@@ -1,0 +1,18 @@
+=== caso5 — TCP RST inesperados: timeout vs. inyección ===
+variante=inject quick=True escala=1.0
+
+Métricas:
+  Conteo por flags: {'SYN': 6, 'SYN, ACK': 6, 'ACK': 18, 'RST': 6, 'FIN, ACK': 6}
+  Sesiones handshake+RST: 6
+  Bytes de aplicación: 0
+  Handshake→RST: min=3.02s media=3.02s max=3.02s
+  RST con seq válido: 0 de 6
+  Cierres con FIN: 6
+  Origen de los RST: {'192.168.50.20 (02:aa:00:00:00:01)': 6}
+
+Alertas:
+  [media] LAB-05: RST fuera de patrón de timeout; correlacionar con logs antes de concluir MITM.
+
+Aserciones de fase:
+  [OK] evento: sesiones con handshake+RST=6 (esperado ~6)
+  [OK] verificación: variante inyección: seq fuera de ventana; seq válido: 0 de 6

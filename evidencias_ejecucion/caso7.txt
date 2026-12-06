@@ -1,0 +1,40 @@
+============================================================================================
+CASO 7 - ICMP atipico  |  filtro: icmp.type == 8 && data.len > 100
+============================================================================================
+Archivo   : caso7_icmp_lab.pcap
+Tamano    : 5 163 774 bytes
+SHA-256   : 318601c9070ecd4928e5424e2d721e42737c4013a95c2f0fe30621843244f93b
+Paquetes  : 3375    Duracion: 452.292 s    Enlace: Ethernet
+
+--- Volumen -------------------------------------------------------------------------------
+Echo Request (tipo 8)    : 3375     Echo Reply (tipo 0): 0
+Origen -> destino        : {'192.168.50.100'} -> {'192.168.50.20'}
+Tasa media               : 448 Echo Request/min durante 7.5 min
+Referencia ping Windows  : 4 Echo Request de 32 bytes por ejecucion (1 por segundo)
+
+--- Paquetes por minuto -------------------------------------------------------------------
+  minuto 0:  441  ############################################
+  minuto 1:  485  ################################################
+  minuto 2:  430  ###########################################
+  minuto 3:  448  ############################################
+  minuto 4:  456  #############################################
+  minuto 5:  455  #############################################
+  minuto 6:  432  ###########################################
+  minuto 7:  228  ######################
+
+--- Carga util (payload) ------------------------------------------------------------------
+Tamano de payload        : {1472: 3375} bytes  -> trama IP de 1500 bytes (MTU completa, sin fragmentar)
+Entropia por paquete     : media=0.00 bits/byte (cada paquete repite un unico byte)
+Entropia del conjunto    : 8.00 bits/byte (el byte cambia de un paquete a otro)
+Patron byte = seq mod 256: 3375 de 3375 paquetes
+Intervalo entre paquetes : media=134 ms  desv.=136 ms (irregular, no periodico)
+
+--- Muestra de paquetes -------------------------------------------------------------------
+  No. Tiempo(s)  Origen          Destino        Tipo             id   seq Datos  Primeros bytes
+    1     0.000  192.168.50.100  192.168.50.20  Echo request 0x1337     0  1472  00 00 00 00 00 00 00 00
+    2     0.094  192.168.50.100  192.168.50.20  Echo request 0x1337     1  1472  01 01 01 01 01 01 01 01
+    3     0.230  192.168.50.100  192.168.50.20  Echo request 0x1337     2  1472  02 02 02 02 02 02 02 02
+    4     0.306  192.168.50.100  192.168.50.20  Echo request 0x1337     3  1472  03 03 03 03 03 03 03 03
+  256    34.302  192.168.50.100  192.168.50.20  Echo request 0x1337   255  1472  ff ff ff ff ff ff ff ff
+  257    34.306  192.168.50.100  192.168.50.20  Echo request 0x1337   256  1472  00 00 00 00 00 00 00 00
+  258    34.496  192.168.50.100  192.168.50.20  Echo request 0x1337   257  1472  01 01 01 01 01 01 01 01

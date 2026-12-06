@@ -475,35 +475,26 @@ La guía prohíbe generar tráfico de amplificación, y para este caso no se con
 
 Los rangos son los que publica CISA/US‑CERT en la alerta TA14‑017A; el factor depende del tamaño de la respuesta que cada servidor pueda producir.
 
-**Comprobación de que los servicios propios no son reflectores** (para ejecutar solo contra servidores propios):
+**Comprobación de que los servicios propios no son reflectores.** No se deben generar respuestas
+grandes ni consultar `ANY`/`monlist` para demostrar una amplificación. Primero valida la
+configuración endurecida localmente:
 
 ```
-dig @192.168.50.53 example.com A +norecurse       debe responder solo zonas propias
-dig @192.168.50.53 . ANY                          no debe devolver respuestas grandes a externos
-ntpq -c rv 192.168.50.53                          versión de ntpd
-ntpdc -n -c monlist 192.168.50.53                 debe agotar el tiempo o ser rechazado
+.venv/bin/python caso6_mitigacion/verificar_configuracion.py
+named-checkconf caso6_mitigacion/bind/named.conf.options
 ```
 
 ### Mitigación
 
 ![Configuración de BIND 9 del escenario: recursión abierta frente a la versión remediada.](evidencias/caso6_fig2_bind_config.png)
 
-```
-// named.conf.options
-options {
-    recursion yes;
-    allow-recursion   { 192.168.50.0/24; };     // recursión solo para la LAN
-    allow-query-cache { 192.168.50.0/24; };
-    rate-limit { responses-per-second 15; window 5; };
-};
-```
+Las plantillas completas para el resolver DNS y NTP están en `caso6_mitigacion/`. La ACL de
+ejemplo limita las consultas a `localhost` y `192.168.50.0/24`; debe adaptarse a la red propia
+antes de desplegarla. `named-checkconf` valida la sintaxis de BIND, y el verificador local comprueba
+las restricciones sin enviar paquetes.
 
-```
-# /etc/ntp.conf
-restrict default kod nomodify notrap nopeer noquery
-restrict -6 default kod nomodify notrap nopeer noquery
-disable monitor
-```
+NTP bloquea consultas de control no confiables y deshabilita `monitor`. El filtrado anti-spoofing
+(BCP 38/uRPF) corresponde al borde de la red, no al servidor.
 
 **Regla de detección propuesta**
 

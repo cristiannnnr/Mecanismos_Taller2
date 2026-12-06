@@ -1,0 +1,501 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Informe de ejecucion paso a paso - Taller 2 (Mecanismos de seguridad).
+% Formato reutilizado del Technical Report (CS_report.sty). No modificar CS_report.sty.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper,11pt,oneside]{book}
+\usepackage{CS_report} % DO NOT REMOVE THIS LINE.
+
+\usepackage{textcomp}
+\usepackage{seqsplit}
+\usepackage{array}
+\usepackage{float}
+\usepackage{tabularx}
+
+\renewcommand{\contentsname}{\'Indice general}
+\renewcommand{\listfigurename}{\'Indice de figuras}
+\renewcommand{\listtablename}{\'Indice de tablas}
+\renewcommand{\chaptername}{Cap\'itulo}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+
+% Listings: permitir UTF-8 y acentos dentro del codigo/salida
+\lstset{extendedchars=true,inputencoding=utf8,
+  literate=%
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1%
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1%
+    {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1%
+    {·}{{\textperiodcentered}}1 {–}{{--}}1 {—}{{---}}1}
+
+% Estilo para bloques de comando y salida de consola (sin numeracion de linea)
+\lstdefinestyle{shell}{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true, breakatwhitespace=false,
+  numbers=none, frame=single, rulecolor=\color{codegray},
+  backgroundcolor=\color{backcolour}, keepspaces=true,
+  columns=fullflexible, showstringspaces=false}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\sloppy
+\setlength{\emergencystretch}{3em}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\captionsetup[table]{font=small,name={Tabla},labelsep=colon}
+
+\frontmatter
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{titlepage}
+  \begin{center}
+    \includegraphics[width=2.5cm]{figures/distrital1.png}\\[0.4cm]
+    {\LARGE Universidad Distrital Francisco Jos\'e de Caldas\\[0.3cm]
+    Facultad de Ingenier\'ia\\[0.2cm]
+    Ingenier\'ia de Sistemas}\\[0.6cm]
+
+    \linespread{1.2}\huge {
+      Informe de ejecuci\'on paso a paso\\ Gu\'ia--Taller No.~2
+    }
+    \linespread{1}~\\[0.4cm]
+    {\Large Mecanismos de seguridad para redes IEEE 802.3 con servidores TCP/IP}\\[0.3cm]
+    {\large Reproducci\'on en vivo de los diez casos y de la Parte~II, con comando,
+    resultado esperado, salida real y verificaci\'on}\\[0.6cm]
+
+    {\large
+    \begin{tabular}{rl}
+      \textbf{Docente:} & Octavio Jos\'e Salcedo Parra\\[0.16cm]
+      \textbf{Asignatura:} & Mecanismos de Seguridad\\[0.16cm]
+      \textbf{Ejecuci\'on:} & 2 de diciembre de 2026 (Ubuntu 24.04, Python 3.12.7)\\[0.16cm]
+      \textbf{Documento:} & complementa a \texttt{Informe\_Taller2\_Seguridad\_v2}\\
+    \end{tabular}
+    }\\[0.6cm]
+
+    {\large \emph{Presentado por:}}\\[0.22cm]
+    {\large Jairo Arturo Barrera Mosquera \quad\textemdash\quad C\'odigo 20222020142}\\[0.16cm]
+    {\large Cristian David Romero Gil \quad\textemdash\quad C\'odigo 20222020138}\\[0.3cm]
+    {\footnotesize (laboratorio acad\'emico, aislado y autorizado)}\\[0.5cm]
+
+    {\large \today}
+  \end{center}
+\end{titlepage}
+\setcounter{page}{2}
+
+\chapter*{\Large Resumen}
+Este informe complementa a \texttt{Informe\_Taller2\_Seguridad\_v2}. Mientras aquel
+\emph{analiza} los casos, este describe c\'omo \emph{ejecutarlos de verdad, paso a paso}, en una
+m\'aquina Linux: para cada caso se da el comando, el resultado esperado, la salida real obtenida y
+una descripci\'on breve. Toda la ejecuci\'on se realiz\'o el 2 de diciembre de 2026 sobre Ubuntu
+24.04.4 LTS (kernel 7.0.0-44, x86\_64) con Python 3.12.7. Las salidas quedaron guardadas en la
+carpeta \texttt{evidencias\_ejecucion/} y se citan en cada paso. No se gener\'o tr\'afico de ataque
+contra ning\'un sistema: los casos 1, 2, 5, 7 y 8 se ejecutan \emph{analizando} las PCAP
+sint\'eticas ya incluidas; el caso 4 entrena un modelo sobre datos sint\'eticos; la Parte~II se
+prueba contra un backend local con un n\'umero ficticio. Los casos 3 (servidor heredado), 6, 9 y 10
+son escenarios simulados: se documentan sus comandos de verificaci\'on con el resultado esperado,
+sin levantar servicios reales, tal como permite la gu\'ia.
+
+\tableofcontents
+
+\mainmatter
+
+%======================================================================
+\chapter{Entorno de ejecuci\'on reproducible}
+\label{ch:entorno}
+
+\texttt{analizar\_pcaps.py} usa solo la biblioteca est\'andar de Python, as\'i que los casos 1, 2,
+5, 7 y 8 corren sin instalar nada. El caso 4 (ML) y la Parte~II (backend) necesitan dependencias,
+que se instalan en un entorno virtual aislado para no tocar el Python del sistema.
+
+\begin{lstlisting}[style=shell,caption={Preparaci\'on del entorno},captionpos=b]
+# Desde la raiz del repositorio
+cd Mecanismos_Taller2
+
+# 1) Entorno virtual con Python 3.12 (aqui via pyenv; sirve cualquier python3.12)
+~/.pyenv/versions/3.12.7/bin/python3.12 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+
+# 2) Dependencias del Caso 4 y de la Parte II
+.venv/bin/pip install -r caso4_ml/requirements.txt -r parte2/backend/requirements.txt
+
+# 3) Carpeta para las salidas de esta ejecucion
+mkdir -p evidencias_ejecucion
+\end{lstlisting}
+
+\noindent\textbf{Resultado esperado.} Se instalan exactamente las versiones fijadas en los
+\texttt{requirements.txt} y los imports no fallan.
+
+\begin{lstlisting}[style=shell]
+numpy 2.1.3 . pandas 2.2.3 . scikit-learn 1.5.2 . matplotlib 3.9.2 . seaborn 0.13.2 . scipy 1.14.1
+fastapi 0.115.0 . uvicorn 0.32.0 . sqlalchemy 2.0.36 . python-jose 3.3.0 . passlib 1.7.4 . pydantic 2.9.2 . httpx 0.27.2
+\end{lstlisting}
+
+\noindent\textbf{Descripci\'on.} El \texttt{venv} queda en \texttt{.venv/} (ya est\'a en
+\texttt{.gitignore}). Las herramientas del sistema que tambi\'en se usan (\texttt{jq},
+\texttt{curl}, \texttt{pdflatex}, \texttt{latexmk}) ya estaban disponibles.
+
+\section{Resumen de verificaci\'on}
+\begin{table}[H]\centering\footnotesize
+\begin{tabularx}{\linewidth}{c Y c c}
+\toprule
+\textbf{\#} & \textbf{Caso} & \textbf{Ejecutado aqu\'i} & \textbf{Coincide} \\
+\midrule
+1 & TCP SYN Flood & S\'i & S\'i, exacto \\
+2 & DNS tunneling & S\'i & S\'i, exacto \\
+3 & Exposici\'on de servicios & S\'i, inventario local (\texttt{ss}) & M\'etodo equivalente \\
+4 & Anomal\'ias IA/ML & S\'i, ambos scripts & S\'i, exacto \\
+5 & TCP RST & S\'i & S\'i, exacto \\
+6 & Reflexi\'on/amplificaci\'on UDP & Documentado (simulado) & Comandos de verificaci\'on \\
+7 & ICMP at\'ipico & S\'i & S\'i, exacto \\
+8 & Escaneo de puertos & S\'i & S\'i, exacto \\
+9 & Correlaci\'on SIEM/IA & Documentado (simulado) & Dise\~no del pipeline \\
+10 & XMPP y TLS & Documentado (simulado) & Comandos de verificaci\'on \\
+-- & Integridad (hashes) & S\'i & Contenido \'integro \\
+-- & Parte II & S\'i, backend + API & S\'i, exacto \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%======================================================================
+\chapter{Parte I --- Casos}
+\label{ch:parte1}
+
+\section{Caso 1 --- TCP SYN Flood}
+\begin{lstlisting}[style=shell]
+$ .venv/bin/python analizar_pcaps.py caso1
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} 3\,847 SYN sin ACK, 42 SYN/ACK y 0 ACK finales (ning\'un
+handshake completo); 3\,752 IP de origen, 97,5\,\% con un solo SYN; SYN sin opciones TCP y ventana
+fija 8192; unos 387 SYN/s.
+\begin{lstlisting}[style=shell,caption={Salida real: evidencias\_ejecucion/caso1.txt},captionpos=b]
+SHA-256   : a28678760a655d13945d1588ac033784193b2fca43c886bf448af85eb6d31950
+Paquetes  : 3889    Duracion: 9.938 s
+SYN (sin ACK)            : 3847
+SYN/ACK del servidor     : 42
+ACK final (3er paso)     : 0   -> handshakes completados en la captura: 0
+Relacion SYN : SYN/ACK   : 91.6 : 1
+IP origen distintas      : 3752  (rango 10.0.0.0/16, destino unico 192.168.50.20:80)
+IP con 1 solo SYN        : 3658  (97.5 %)   con 2: 93   con 3: 1
+TTL observados           : 48-127  (80 valores distintos)
+Opciones TCP en los SYN  : 0 bytes (ninguna; sin MSS)   Ventana: {8192}
+Tasa media               : 387 SYN/s durante 9.9 s
+\end{lstlisting}
+\noindent\textbf{Descripci\'on.} La relaci\'on SYN:SYN/ACK de 91,6:1 con cero ACK finales, los
+or\'igenes de un solo uso y la ausencia de opciones TCP son la firma de tr\'afico fabricado, no de
+un pico leg\'itimo. La l\'inea base real en este Linux
+(\texttt{evidencias\_ejecucion/caso1\_linea\_base\_linux.txt}) muestra
+\texttt{ss -Htan state syn-recv} con 0 conexiones medio abiertas en reposo y
+\texttt{net.ipv4.tcp\_syncookies = 1}: esa cifra de SYN\_RECV es la que se disparar\'ia bajo un
+flood real.
+
+\section{Caso 2 --- DNS tunneling}
+\begin{lstlisting}[style=shell]
+$ .venv/bin/python analizar_pcaps.py caso2
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} 847 consultas, todas TXT y bajo
+\texttt{exfil-test.lab.internal}; unas 6,96 consultas/s (418/min); primera etiqueta de 36--38
+caracteres con entrop\'ia media de 4,35 bits/car\'acter; 256 etiquetas distintas; la etiqueta
+decodifica como Base64 a texto legible m\'as un byte contador.
+\begin{lstlisting}[style=shell,caption={Salida real: evidencias\_ejecucion/caso2.txt},captionpos=b]
+Consultas DNS            : 847   Respuestas en la captura: 0
+Tasa                     : 6.96 consultas/s = 418 consultas/min
+Tipos de registro        : TXT=847
+Longitud (caracteres)    : min=36  media=36.5  max=38
+Entropia de Shannon      : min=4.09  media=4.35  max=4.58 bits/caracter
+Etiquetas distintas      : 256 de 847
+  1  TXT  dGhpcyBpcyB0ZXN0IGRhdGEgY2h1bmsgMDAxAA.exfil-test.lab.internal   this is test data chunk 001
+  2  TXT  aGVsbG8gd29ybGQgdHVubmVsaW5nIGRhdGEB.exfil-test.lab.internal     hello world tunneling data
+\end{lstlisting}
+\noindent\textbf{Descripci\'on.} El analizador decodifica cada etiqueta como Base64 y mide su
+entrop\'ia de Shannon. Frente a nombres comunes (longitud 6,2, entrop\'ia 1,95), la anomal\'ia es
+clara: longitud, entrop\'ia, tasa, 100\,\% TXT y un solo dominio base coinciden a la vez. No hay
+respuestas, as\'i que no se afirma nada del canal de retorno.
+
+\section{Caso 3 --- Exposici\'on de servicios}
+El inventario real del equipo s\'i se ejecuta; como la m\'aquina es Linux, el equivalente de
+\texttt{netstat -ano} (Windows) es \texttt{ss}.
+\begin{lstlisting}[style=shell]
+$ ss -tlnp        # TCP en escucha (+ proceso si es del usuario)
+$ ss -ulnp        # UDP en escucha
+$ ss -s           # resumen de estados
+$ systemctl is-active ufw
+$ docker ps --format '{{.Names}}  {{.Ports}}'
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} Una lista de puertos en escucha, varios en
+\texttt{0.0.0.0}, y el firewall activo; cada puerto debe ligarse a un servicio responsable.
+\begin{lstlisting}[style=shell,caption={Salida real: evidencias\_ejecucion/caso3\_inventario\_ss.txt (extracto)},captionpos=b]
+LISTEN 0 4096   0.0.0.0:22     ssh.socket (activacion por socket)
+LISTEN 0 4096   0.0.0.0:80     docker-proxy -> recomendador-caddy-1
+LISTEN 0 4096   0.0.0.0:443    docker-proxy -> recomendador-caddy-1
+LISTEN 0 4096   0.0.0.0:8080   docker-proxy -> waf_modsecurity_crs
+LISTEN 0 4096   0.0.0.0:5001   docker-proxy -> ml_inference_engine
+LISTEN 0 4096   0.0.0.0:5002   docker-proxy -> rasp_agent
+LISTEN 0 4096 127.0.0.1:631    cups (impresion, solo loopback)
+LISTEN 0 128  127.0.0.1:5939   teamviewerd
+systemctl is-active ufw: active
+\end{lstlisting}
+\noindent\textbf{Descripci\'on.} El inventario real de esta m\'aquina muestra el mismo patr\'on que
+advierte el informe: servicios escuchando en todas las interfaces (puertos publicados por
+contenedores Docker) frente a otros ligados a \texttt{127.0.0.1} que no son alcanzables desde la
+red. El escenario simulado (FTP vsftpd 2.3.4, Telnet, Tomcat 8080 sin autenticaci\'on) no se
+levanta: sus versiones se eligieron por tener CVE p\'ublicos y sirven para razonar la matriz de
+riesgo. Evidencia original equivalente en Windows: \texttt{evidencias/sistema\_netstat.txt}.
+
+\section{Caso 4 --- Anomal\'ias con IA/ML}
+\begin{lstlisting}[style=shell]
+$ cd caso4_ml
+$ ../.venv/bin/python anomaly_detector.py      # Isolation Forest
+$ ../.venv/bin/python comparar_linea_base.py   # linea base z-score vs IForest (split temporal)
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} 10\,000 flujos (8\,500 normales, 1\,500 an\'omalos).
+Isolation Forest sobre el 20\,\% de evaluaci\'on: precisi\'on 0,98, recall 0,95, F1 0,97, AUC 0,999;
+matriz TN 1694 / FP 6 / FN 14 / TP 286. L\'inea base z-score: recall 1,000 con 3,70\,\% de falsos
+positivos; Isolation Forest 0,59\,\% de FP pero recall 0,831 en t\'unel DNS.
+\begin{lstlisting}[style=shell,caption={Salida real: caso4\_anomaly\_detector.txt y caso4\_comparar\_linea\_base.txt},captionpos=b]
+AUC-ROC: 0.9990
+  Verdaderos negativos (TN): 1694
+  Falsos positivos    (FP): 6  (0.4% de los normales)
+  Falsos negativos    (FN): 14  (4.7% de los anomalos)
+  Verdaderos positivos(TP): 286
+
+Detector                       TP   FP   FN    TN Precision  Recall     F1    AUC   FP %
+Linea base z-score robusto    296   63    0  1641     0.825   1.000  0.904  1.000   3.70
+Isolation Forest              282   10   14  1694     0.966   0.953  0.959  0.999   0.59
+Recall por subtipo:  SYN flood 0.972 . Escaneo 1.000 . DNS tunneling 0.831 . ICMP 1.000
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/caso4_resultados_ejecucion.png}
+  \caption[Caso 4: resultado real de Isolation Forest]{Caso~4: salida real de
+  \texttt{anomaly\_detector.py} en esta ejecuci\'on (matriz de confusi\'on, distribuci\'on del
+  score, curva ROC y dispersi\'on de dos caracter\'isticas).}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/caso4_comparacion_linea_base_ejecucion.png}
+  \caption[Caso 4: linea base vs Isolation Forest]{Caso~4: comparaci\'on real de la l\'inea base
+  estad\'istica frente a Isolation Forest sobre el 20\,\% final de los flujos.}
+\end{figure}
+
+\noindent\textbf{Descripci\'on.} La semilla fija (42) hace el resultado reproducible y coincide con
+el informe. La lectura honesta se confirma en vivo: la l\'inea base no pierde ning\'un ataque pero
+genera seis veces m\'as falsos positivos (63 frente a 10), e Isolation Forest falla sobre todo en
+t\'unel DNS (recall 0,83). El modelo sirve para priorizar, no para bloquear.
+
+\section{Caso 5 --- TCP RST inesperados}
+\begin{lstlisting}[style=shell]
+$ .venv/bin/python analizar_pcaps.py caso5
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} 234 sesiones con handshake completo, cero bytes de datos y un
+RST entre 28,0 y 30,0 s de inactividad (media 29,07 s); ning\'un cierre con FIN; los 234 RST los
+emite la MAC del gateway (IP 192.168.50.1), con n\'umero de secuencia v\'alido en los 234.
+\begin{lstlisting}[style=shell,caption={Salida real: evidencias\_ejecucion/caso5.txt},captionpos=b]
+[SYN]=234   [SYN, ACK]=234   [ACK]=234   [RST]=234   [FIN]=0
+  [RST     ] 192.168.50.1    02:aa:00:00:00:01  TTL=64  x234
+Sesiones con handshake completo y RST : 234
+Tiempo handshake -> RST               : min=28.01 s  media=29.07 s  max=30.00 s
+RST con Seq = ISN_servidor + 1        : 234 de 234  (numero de secuencia valido)
+Cierres ordenados con FIN             : 0
+\end{lstlisting}
+\noindent\textbf{Descripci\'on.} El patr\'on es regular y dependiente del tiempo (todos los RST
+llegan justo antes de 30 s de inactividad, ninguna sesi\'on transporta datos): es lo esperable de
+un timeout de la tabla de estados del gateway, no de un atacante. El emisor queda identificado en
+capa 2 por su MAC, distinta de la del servidor.
+
+\section{Caso 6 --- Reflexi\'on/amplificaci\'on UDP}
+Escenario simulado: la gu\'ia proh\'ibe generar tr\'afico de amplificaci\'on. Se documentan los
+comandos de verificaci\'on (para ejecutar solo contra servidores propios) con su resultado
+esperado.
+\begin{lstlisting}[style=shell]
+$ dig @192.168.50.53 example.com A +norecurse   # debe responder solo zonas propias
+$ dig @192.168.50.53 . ANY                       # no debe devolver respuestas grandes a externos
+$ ntpq -c rv 192.168.50.53                       # version de ntpd
+$ ntpdc -n -c monlist 192.168.50.53              # debe agotar el tiempo o ser rechazado
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} El resolver debe rechazar la recursi\'on desde fuera de la
+LAN y el NTP no debe responder a \texttt{monlist}. Factores de referencia (CISA TA14-017A): DNS
+28--54x, NTP \texttt{monlist} 200--500x, SSDP 30x, Memcached 10\,000--50\,000x. En esta m\'aquina
+\texttt{dig} est\'a disponible; \texttt{ntpq}/\texttt{ntpdc} no est\'an instalados, por eso el caso
+se documenta y no se ejecuta.
+
+\section{Caso 7 --- ICMP at\'ipico}
+\begin{lstlisting}[style=shell]
+$ .venv/bin/python analizar_pcaps.py caso7
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} 3\,375 Echo Request desde 192.168.50.100, unos 448/min
+durante 7,5 min, todos con 1\,472 bytes de payload y cero Echo Reply; entrop\'ia 0,00 bits/byte por
+paquete y patr\'on byte = seq mod 256 en los 3\,375 paquetes.
+\begin{lstlisting}[style=shell,caption={Salida real: evidencias\_ejecucion/caso7.txt},captionpos=b]
+Echo Request (tipo 8)    : 3375     Echo Reply (tipo 0): 0
+Tasa media               : 448 Echo Request/min durante 7.5 min
+Tamano de payload        : {1472: 3375} bytes  -> trama IP de 1500 bytes (MTU completa)
+Entropia por paquete     : media=0.00 bits/byte (cada paquete repite un unico byte)
+Patron byte = seq mod 256: 3375 de 3375 paquetes
+\end{lstlisting}
+\noindent\textbf{Descripci\'on.} El volumen y el tama\~no son an\'omalos, pero la hip\'otesis de
+t\'unel se descarta con esta captura: cada paquete es un byte repetido 1\,472 veces (entrop\'ia 0) y
+el valor es un simple contador. La lectura consistente es una inundaci\'on unidireccional. La
+l\'inea base de ping leg\'itimo (\texttt{ping -c 4 127.0.0.1}) produce 4 Echo Request de 56 bytes a
+1/s, muy lejos de los 448/min de 1\,472 bytes.
+
+\section{Caso 8 --- Escaneo de puertos}
+\begin{lstlisting}[style=shell]
+$ .venv/bin/python analizar_pcaps.py caso8
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} 65\,535 SYN (uno por puerto, orden ascendente, intervalo
+constante de 457 us, 2\,188 puertos/s en 29,95 s); respuestas: 65\,528 RST/ACK (cerrado) y 7
+SYN/ACK (abiertos: 21, 22, 80, 443, 3306, 8080, 8443); el origen nunca completa el handshake.
+\begin{lstlisting}[style=shell,caption={Salida real: evidencias\_ejecucion/caso8.txt},captionpos=b]
+SYN enviados             : 65535   puertos destino distintos: 65535 (1-65535)
+Orden de los puertos     : secuencial ascendente
+Intervalo entre SYN      : media=457 us  -> 2188 puertos/s en 29.95 s
+RST/ACK (puerto cerrado) : 65528
+SYN/ACK (puerto abierto) : 7
+  21 ftp . 22 ssh . 80 http . 443 https . 3306 mysql . 8080 http-alt . 8443 https-alt
+\end{lstlisting}
+\noindent\textbf{Descripci\'on.} Un solo origen contacta los 65\,535 puertos de un mismo destino en
+30 s; 99,99\,\% de los intentos van a puertos cerrados. El orden secuencial y el intervalo sin
+variaci\'on son firma de herramienta autom\'atica. La captura no contiene banners, as\'i que la
+lista de exposici\'on se infiere del n\'umero de puerto.
+
+\section{Caso 9 --- Correlaci\'on con SIEM/IA}
+Escenario simulado: los conteos (2\,309 eventos brutos, 847 tras deduplicar, 23 incidentes) son
+telemetr\'ia did\'actica. Se documenta el dise\~no del pipeline y el criterio de prioridad, que es
+aritm\'etica reproducible.
+\begin{lstlisting}[style=shell]
+# score = 40*(severidad_max/5) + 30*(criticidad_activo/5) + 30*min(fuentes/3, 1)
+# Ejemplo INC-2026-0007: sev 4/5, criticidad 4/5, 2 fuentes
+score = 40*(4/5) + 30*(4/5) + 30*min(2/3, 1)   # = 32 + 24 + 20 = 76 -> nivel "Alto"
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} El score va de 0 a 100 y cada sumando se guarda con la
+alerta; el ejemplo da 76 (nivel Alto), construido con los hallazgos medidos en los casos 7 y 8. El
+valor del caso es el pipeline explicable y el uso del LLM solo para resumir alertas anonimizadas,
+nunca para bloquear.
+
+\section{Caso 10 --- XMPP y TLS}
+Escenario simulado: no se instal\'o un servidor XMPP. Se documentan la auditor\'ia TLS y los
+comandos para repetirla sobre un servidor real.
+\begin{lstlisting}[style=shell]
+$ openssl s_client -connect 192.168.50.30:5222 -starttls xmpp -xmpphost lab.internal
+$ openssl s_client -connect 192.168.50.30:5222 -starttls xmpp -tls1   # debe FALLAR (TLS 1.0 obsoleto)
+$ openssl x509 -noout -subject -issuer -dates -ext subjectAltName      # sobre el certificado recibido
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} En una configuraci\'on correcta, \texttt{-tls1} debe fallar
+(RFC 8996), el certificado debe estar vigente y encadenar a una CA de confianza, y no deben
+ofrecerse suites RC4/3DES (RFC 7465). En esta m\'aquina \texttt{openssl 3.0.13} y su
+\texttt{s\_client} soportan \texttt{-starttls xmpp}, por lo que el procedimiento es ejecutable tal
+cual contra un servidor real; aqu\'i no hay servidor que auditar.
+
+%======================================================================
+\chapter{Parte II --- Sistema de rastreo por consentimiento}
+\label{ch:parte2}
+
+Se levanta el backend FastAPI y se ejercita la API completa con \texttt{curl} y \texttt{jq}, usando
+un n\'umero de prueba (\texttt{+57 300 123 4567}) y una base de datos SQLite desechable.
+\begin{lstlisting}[style=shell,caption={Arranque del backend y flujo de la API},captionpos=b]
+$ cd parte2/backend
+$ ../../.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
+# el frontend (parte2/frontend/index.html) apunta a http://localhost:8000
+
+$ API=http://127.0.0.1:8000 ; PHONE="+57 300 123 4567"
+$ curl -s -X POST $API/auth/register -H 'Content-Type: application/json' \
+       -d "{\"phone\":\"$PHONE\",\"consent_accepted\":true}"
+# luego: verify (OTP->JWT), location/update x2, current, stats, history, geofence, toggle-tracking
+\end{lstlisting}
+\noindent\textbf{Resultado esperado.} \texttt{register} 200 con \texttt{otp\_demo}; \texttt{verify}
+200 con JWT; dos \texttt{location/update} 200 (id 1 y 2); \texttt{current} la \'ultima posici\'on
+(4,615, -74,075); \texttt{stats} 2 registros y 0,948 km; \texttt{geofence/set} 200;
+\texttt{toggle-tracking} con \texttt{tracking\_enabled:false}. Controles de acceso: sin token 403;
+con rastreo pausado, \texttt{location/update} 403.
+\begin{lstlisting}[style=shell,caption={Salida real: evidencias\_ejecucion/parte2\_api.txt (extracto)},captionpos=b]
+[1] POST /auth/register   -> HTTP 200   otp_demo: 571962
+[2] POST /auth/verify     -> HTTP 200   access_token: eyJhbGciOiJIUzI1NiI... (JWT)
+[3] GET /location/current SIN token -> HTTP 403  {"detail":"Not authenticated"}
+[4] POST /location/update (reg 1)  -> HTTP 200  {"id":1}
+[5] POST /location/update (reg 2)  -> HTTP 200  {"id":2}
+[6] GET /location/current -> HTTP 200  lat 4.615, lon -74.075, source telegram_bot
+[7] GET /location/stats   -> HTTP 200  total_records 2, distance_km 0.948
+[8] GET /location/history -> HTTP 200  total 2 (2 registros)
+[9] POST /geofence/set    -> HTTP 200  "Geofence definido: 4.6097,-74.0817 r=500.0m"
+[10] PATCH /auth/toggle-tracking?enabled=false -> HTTP 200  {"tracking_enabled":false}
+[11] POST /location/update con rastreo pausado -> HTTP 403  {"detail":"Rastreo desactivado"}
+\end{lstlisting}
+\noindent\textbf{Descripci\'on.} El sistema funciona de extremo a extremo y reproduce las cifras del
+informe (current 4,615/-74,075; 2 registros; 0,948 km). Los controles de consentimiento se
+verifican en vivo: una petici\'on sin token y una con el rastreo pausado se rechazan con 403.
+\textbf{Hallazgo honesto observado:} \texttt{avg\_speed\_kmh} devolvi\'o un valor absurdo (unos
+47\,536) porque los dos env\'ios ocurrieron dentro del mismo segundo y \texttt{duration\_min} se
+redondea a 0,0; con marcas de tiempo sub-segundo la velocidad media no es fiable. El bot de Telegram
+compila sin errores pero no se ejecuta aqu\'i porque requiere un token real de BotFather.
+
+%======================================================================
+\chapter{Verificaci\'on: afirmado vs observado}
+\label{ch:verificacion}
+
+\begin{table}[H]\centering\scriptsize
+\begin{tabularx}{\linewidth}{c Y Y c}
+\toprule
+\textbf{Caso} & \textbf{Afirmado en el informe v2} & \textbf{Observado al ejecutar} & \textbf{Veredicto} \\
+\midrule
+1 & 3847 SYN, 42 SYN/ACK, 0 ACK, 3752 IP, 97,5\,\% 1 SYN & igual & Id\'entico \\
+2 & 847 TXT, 418/min, 36--38 car., 4,35 bits, 256 etiquetas & igual & Id\'entico \\
+3 & Inventario real con puertos en todas las interfaces + firewall activo & \texttt{ss}: 80/443/8080/5001/5002 en 0.0.0.0 (Docker), ufw activo & Equivalente (Linux) \\
+4 & P 0,98, R 0,95, F1 0,97, AUC 0,999; TN1694/FP6/FN14/TP286; base FP 3,70\,\%, IF FP 0,59\,\%, DNS 0,83 & igual & Id\'entico \\
+5 & 234 RST, 28--30 s (media 29,07), MAC gateway, seq v\'alido 234/234, 0 FIN & igual & Id\'entico \\
+6 & Escenario simulado (factores de amplificaci\'on) & Documentado; \texttt{dig} s\'i, \texttt{ntpq} no & Documentado \\
+7 & 3375 Echo, 1472 B, entrop\'ia 0/paq, seq mod 256 (3375/3375), 0 reply & igual & Id\'entico \\
+8 & 65535 SYN, 7 SYN/ACK, 65528 RST, 457 us & igual & Id\'entico \\
+9 & Escenario simulado (2309 a 847 a 23; score 76) & Documentado; score 76 reproducido & Documentado \\
+10 & Escenario simulado (checklist TLS) & Documentado; \texttt{openssl s\_client} s\'i & Documentado \\
+Hashes & \'Indice \texttt{00\_INDICE\_HASHES\_v2.txt} & 22 id\'enticos, 17 solo-metadato, 1 CRLF, 0 distintos & Contenido \'integro \\
+P. II & current 4,615/-74,075, 2 reg, 0,948 km, pausado, geofence & igual + 403 en controles & Id\'entico \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Nota sobre la verificaci\'on de integridad}
+\texttt{python analizar\_pcaps.py hashes} recomputa los SHA-256 de \texttt{evidencias/}. Al
+compararlos con el \'indice (script \texttt{evidencias\_ejecucion/verificar\_indice\_hashes.py}), el
+resultado es \textbf{0 archivos con contenido distinto}. Las diferencias de hash que aparecen tienen
+causa conocida y no afectan el contenido:
+\begin{itemize}
+  \item \textbf{17 PNG} traen un bloque auxiliar \texttt{caBX} (credenciales de contenido C2PA)
+  a\~nadido despu\'es de calcular el \'indice. Al retirarlo, el tama\~no y el SHA-256 coinciden
+  exactamente con el \'indice; los p\'ixeles (\texttt{IDAT}) no cambian. Ejemplo:
+  \texttt{cap\_caso1\_analisis\_pcap.png} sin el bloque mide 450\,988 bytes y su SHA-256 vuelve a ser
+  \texttt{7ee21fdc...a29c}, el del \'indice.
+  \item \textbf{1 archivo de texto} (\texttt{sistema\_netstat.txt}) cuyo hash del \'indice se
+  calcul\'o con fin de l\'inea CRLF (Windows). Al convertir LF a CRLF coincide con el \'indice.
+  \item Las \textbf{5 PCAP} y las figuras calculadas que no pasaron por ese pipeline son byte a byte
+  id\'enticas.
+\end{itemize}
+
+%======================================================================
+\chapter{C\'omo reproducir todo de una vez}
+\label{ch:reproducir}
+\begin{lstlisting}[style=shell]
+cd Mecanismos_Taller2
+~/.pyenv/versions/3.12.7/bin/python3.12 -m venv .venv
+.venv/bin/pip install -r caso4_ml/requirements.txt -r parte2/backend/requirements.txt
+mkdir -p evidencias_ejecucion
+
+# Parte I (casos con PCAP) + integridad
+for c in caso1 caso2 caso5 caso7 caso8; do .venv/bin/python analizar_pcaps.py $c; done
+.venv/bin/python analizar_pcaps.py hashes
+.venv/bin/python evidencias_ejecucion/verificar_indice_hashes.py
+
+# Caso 3 (inventario local real)
+ss -tlnp ; ss -ulnp ; ss -s ; systemctl is-active ufw
+
+# Caso 4 (ML)
+( cd caso4_ml && ../.venv/bin/python anomaly_detector.py && ../.venv/bin/python comparar_linea_base.py )
+
+# Parte II (backend + prueba de API)
+( cd parte2/backend && ../../.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000 ) &
+# ...ejecutar el flujo curl de la Parte II y luego detener uvicorn
+\end{lstlisting}
+
+Todas las salidas citadas est\'an en \texttt{evidencias\_ejecucion/}. La versi\'on en Markdown de
+este mismo informe es \texttt{INFORME\_EJECUCION\_PASO\_A\_PASO.md}.
+
+\end{document}

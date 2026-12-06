@@ -1,0 +1,13 @@
+]633;E;echo "=== Caso 1 - linea base real en Linux - $(date '+%Y-%m-%d %H:%M:%S %Z') - $(hostname) ===";f0862308-ed34-430a-9765-e6330bfb14a1]633;C=== Caso 1 - linea base real en Linux - 2026-12-02 23:32:04 -05 - VydiLix ===
+$ ss -Htan state syn-recv | wc -l      # conexiones medio abiertas (SYN_RECV)
+0
+$ ss -Htan | awk '{print $1}' | sort | uniq -c   # sockets TCP por estado
+      2 CLOSE-WAIT
+     18 ESTAB
+     22 LISTEN
+      2 TIME-WAIT
+$ sysctl net.ipv4.tcp_syncookies net.ipv4.tcp_max_syn_backlog net.ipv4.tcp_synack_retries net.core.somaxconn
+net.ipv4.tcp_syncookies = 1
+net.ipv4.tcp_max_syn_backlog = 1024
+net.ipv4.tcp_synack_retries = 5
+net.core.somaxconn = 4096

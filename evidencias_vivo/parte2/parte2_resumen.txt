@@ -1,0 +1,14 @@
+=== parte2 — Parte II — rastreo por consentimiento (vista de red) ===
+variante=base quick=True escala=1.0
+
+Métricas:
+  Paquetes de loopback capturados: 126
+  Paquetes de la API (puerto 8000): 126
+  Pasos de la API: 11
+  Controles de acceso 403: 2
+  Flujo: {'register': 'HTTP 200 otp_demo=816635', 'verify': 'HTTP 200 token OK', 'current_sin_token': 'HTTP 403 esperado 403', 'update_1': 'HTTP 200 id=1', 'update_2': 'HTTP 200 id=2', 'current': 'HTTP 200 lat=4.615 lon=-74.075 src=telegram_bot', 'stats': 'HTTP 200 registros=2 dist_km=0.948', 'history': 'HTTP 200 total=2', 'geofence': 'HTTP 200 Geofence definido: 4.6097,-74.0817 r=500.0m', 'toggle_off': 'HTTP 200 tracking=False', 'update_pausado': 'HTTP 403 esperado 403 (rastreo desactivado)'}
+
+Alertas: ninguna
+
+Aserciones de fase:
+  [OK] flujo API: flujo OK=True, controles 403=2/2
