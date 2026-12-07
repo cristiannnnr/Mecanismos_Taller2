@@ -22,7 +22,7 @@ from database import User, LocationRecord, get_db, init_db
 # ── Configuración ────────────────────────────────────────────────────────────
 SECRET_KEY = os.getenv("SECRET_KEY", "cambiar-en-produccion-clave-segura-aleatoria")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 8  # 8 horas para demo
 OTP_EXPIRE_MINUTES = 10
 
 pwd_context = CryptContext(schemes=["sha256_crypt"], deprecated="auto")
@@ -182,10 +182,9 @@ def register(req: RegisterRequest, db: Session = Depends(get_db)):
 
     db.commit()
 
-    # En producción: enviar OTP por SMS y NO devolverlo aquí
     return {
-        "message": "OTP generado. En producción se enviaría por SMS.",
-        "otp_demo": otp,  # Solo para demo académica
+        "message": "OTP generado.",
+        "otp_demo": otp,  # shortcut: expuesto en HTTP; en producción reemplazar por SMS
         "expires_in_minutes": OTP_EXPIRE_MINUTES,
     }
 
@@ -407,9 +406,6 @@ async def websocket_live(websocket: WebSocket, phone: str):
             await websocket.receive_text()  # Mantener conexión viva (ping del cliente)
     except WebSocketDisconnect:
         if phone in active_connections:
-            active_connections[phone].discard(websocket) if hasattr(
-                active_connections[phone], "discard"
-            ) else None
             try:
                 active_connections[phone].remove(websocket)
             except ValueError:
