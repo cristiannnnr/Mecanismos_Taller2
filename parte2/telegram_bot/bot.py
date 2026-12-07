@@ -134,7 +134,9 @@ async def received_otp(update: Update, context: ContextTypes.DEFAULT_TYPE) -> in
         )
         await update.message.reply_text(
             "🎉 ¡Verificado! Puedes compartir tu ubicación cuando quieras.\n"
-            "Usa los botones de abajo. Recuerda: sólo se registra cuando tú la envías.",
+            "Usa los botones de abajo. Recuerda: sólo se registra cuando tú la envías.\n\n"
+            f"🌐 *Token para el panel web:*\n`{data['access_token']}`",
+            parse_mode="Markdown",
             reply_markup=markup,
         )
         return TRACKING
@@ -240,6 +242,16 @@ async def cmd_cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     return ConversationHandler.END
 
 
+# ── /token ───────────────────────────────────────────────────────────────────
+async def cmd_token(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    chat_id = update.message.chat_id
+    session = sessions.get(chat_id)
+    if not session or not session.get("token"):
+        await update.message.reply_text("No hay sesión activa. Usa /start para verificarte.")
+        return
+    await update.message.reply_text(session["token"])
+
+
 # ── /help ─────────────────────────────────────────────────────────────────────
 async def cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(
@@ -271,9 +283,9 @@ def main() -> None:
             ],
             TRACKING: [
                 MessageHandler(filters.LOCATION, received_location),
-                MessageHandler(
-                    filters.Regex("^📋 Ver historial$"), show_history
-                ),
+                MessageHandler(filters.Regex("^📋 Ver historial$"), show_history),
+                MessageHandler(filters.Regex("^⛔ Detener rastreo$"), cmd_revoke),
+                CommandHandler("token", cmd_token),
                 CommandHandler("revocar", cmd_revoke),
                 CommandHandler("cancelar", cmd_cancel),
             ],
@@ -283,6 +295,7 @@ def main() -> None:
 
     app.add_handler(conv)
     app.add_handler(CommandHandler("revocar", cmd_revoke))
+    app.add_handler(CommandHandler("token", cmd_token))
     app.add_handler(CommandHandler("help", cmd_help))
 
     logger.info("Bot iniciado. Esperando mensajes...")

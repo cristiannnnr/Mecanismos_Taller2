@@ -22,7 +22,7 @@ from database import User, LocationRecord, get_db, init_db
 # ── Configuración ────────────────────────────────────────────────────────────
 SECRET_KEY = os.getenv("SECRET_KEY", "cambiar-en-produccion-clave-segura-aleatoria")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 8  # 8 horas para demo
 OTP_EXPIRE_MINUTES = 10
 
 pwd_context = CryptContext(schemes=["sha256_crypt"], deprecated="auto")

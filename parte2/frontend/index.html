@@ -12,9 +12,10 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
       color: #e2e8f0;
-      min-height: 100vh;
+      height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
 
     header {
@@ -42,6 +43,7 @@
       display: flex;
       flex: 1;
       overflow: hidden;
+      min-height: 0;
     }
 
     .sidebar {
@@ -129,6 +131,7 @@
     #map {
       flex: 1;
       z-index: 0;
+      height: 100%;
     }
 
     .info-box {
@@ -176,16 +179,12 @@
     <!-- Auth -->
     <section id="sec-auth">
       <h2>1. Autenticación</h2>
-      <input id="inp-phone" type="tel" placeholder="+57 300 000 0000" />
-      <label style="font-size:0.75rem;color:#94a3b8;display:flex;align-items:center;gap:6px;margin-bottom:0.5rem">
-        <input type="checkbox" id="chk-consent" style="width:auto;margin:0" />
-        Acepto que mi ubicación sea rastreada por el sistema
-      </label>
-      <button onclick="register()">Registrar y enviar OTP</button>
-
-      <input id="inp-otp" type="text" placeholder="Código OTP (6 dígitos)" />
-      <button onclick="verifyOtp()">Verificar OTP</button>
-
+      <p style="font-size:0.72rem;color:#94a3b8;margin-bottom:0.4rem">
+        Verifica tu identidad en <strong>@cristianmeca_bot</strong> y pega el token:
+      </p>
+      <input id="inp-token" type="text" placeholder="eyJ... (token del bot)" />
+      <input id="inp-phone-token" type="tel" placeholder="+57 300 000 0000" />
+      <button onclick="importToken()">Iniciar sesión</button>
       <div id="auth-status" class="status-line status-info" style="display:none"></div>
     </section>
 
@@ -215,7 +214,7 @@
   </aside>
 
   <!-- ── MAP ── -->
-  <div style="position:relative;flex:1">
+  <div style="position:relative;flex:1;height:100%;min-height:0">
     <div id="map"></div>
     <div class="info-box" id="info-box" style="display:none">
       <strong id="info-phone"></strong>
@@ -235,6 +234,7 @@
   let marker = null;
   let historyPolyline = null;
   let ws = null;
+  let wsPingInterval = null;
 
   // ── Mapa ──────────────────────────────────────────────────────────────────
   map = L.map("map").setView([4.711, -74.0721], 12);
@@ -278,49 +278,15 @@
   }
 
   // ── Auth ──────────────────────────────────────────────────────────────────
-  async function register() {
-    const phone = document.getElementById("inp-phone").value.trim();
-    const consent = document.getElementById("chk-consent").checked;
+  function importToken() {
+    const t = document.getElementById("inp-token").value.trim();
+    const p = document.getElementById("inp-phone-token").value.trim();
     const statusEl = document.getElementById("auth-status");
-
-    if (!consent) {
-      setStatus(statusEl, "Debes aceptar el consentimiento para continuar.", "status-err");
-      return;
-    }
-
-    const res = await fetch(`${API}/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone, consent_accepted: consent }),
-    });
-
-    const data = await res.json();
-    if (res.ok) {
-      setStatus(statusEl, `OTP enviado (demo: ${data.otp_demo})`, "status-ok");
-    } else {
-      setStatus(statusEl, data.detail || "Error al registrar", "status-err");
-    }
-  }
-
-  async function verifyOtp() {
-    const phone = document.getElementById("inp-phone").value.trim();
-    const otp = document.getElementById("inp-otp").value.trim();
-    const statusEl = document.getElementById("auth-status");
-
-    const res = await fetch(`${API}/auth/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone, otp }),
-    });
-
-    const data = await res.json();
-    if (res.ok) {
-      token = data.access_token;
-      myPhone = data.phone;
-      setStatus(statusEl, `Autenticado: ${myPhone}`, "status-ok");
-    } else {
-      setStatus(statusEl, data.detail || "OTP inválido", "status-err");
-    }
+    if (!t || !p) { setStatus(statusEl, "Pega el token y tu número.", "status-err"); return; }
+    token = t;
+    myPhone = p;
+    document.getElementById("inp-track-phone").value = p;
+    setStatus(statusEl, `Sesión iniciada: ${p}`, "status-ok");
   }
 
   async function toggleTracking(enabled) {
@@ -399,8 +365,8 @@
       lbl.textContent = "Desconectado";
     };
 
-    // Ping cada 30 s para mantener la conexión
-    setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send("ping"); }, 30000);
+    if (wsPingInterval) clearInterval(wsPingInterval);
+    wsPingInterval = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send("ping"); }, 30000);
   }
 
   async function loadHistory() {
