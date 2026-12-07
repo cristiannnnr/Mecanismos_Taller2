@@ -2,7 +2,7 @@
   "caso": "caso1",
   "ficha": {
     "identificador": "CASO-01-VIVO",
-    "fecha_hora": "2026-12-06T20:22:02-05:00",
+    "fecha_hora": "2026-12-06T20:35:58-05:00",
     "origen_destino": "5740 IP 10.0.0.0/16 → 192.168.50.20:80/TCP",
     "observacion": "6005 SYN sin ACK en 6.28 s; 3029 SYN/ACK; 6 ACK finales.",
     "hipotesis": "Inundación SYN con direcciones de origen falsificadas.",

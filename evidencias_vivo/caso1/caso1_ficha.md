@@ -1,7 +1,7 @@
 # Ficha de hallazgo — caso1
 
   Identificador         : CASO-01-VIVO
-  Fecha/hora            : 2026-12-06T20:22:02-05:00
+  Fecha/hora            : 2026-12-06T20:35:58-05:00
   Origen/destino        : 5740 IP 10.0.0.0/16 → 192.168.50.20:80/TCP
   Observación           : 6005 SYN sin ACK en 6.28 s; 3029 SYN/ACK; 6 ACK finales.
   Hipótesis             : Inundación SYN con direcciones de origen falsificadas.
