@@ -137,6 +137,55 @@ dig @192.168.62.53 google.com ANY
 
 **Qué observar:** consulta ~60 bytes, respuesta ~1600 bytes (factor ×28). Verificado en vivo — dig devolvió 35 registros y 1614 bytes.
 
+### Variante SSDP (factor ×9 a ×30)
+
+**VM1 — servidor SSDP:**
+```bash
+cat << 'EOF' > /tmp/ssdp_server.py
+import socket, struct
+
+SSDP_ADDR = "239.255.255.250"
+SSDP_PORT = 1900
+
+RESPONSE = "\r\n".join([
+    "HTTP/1.1 200 OK",
+    "CACHE-CONTROL: max-age=1800",
+    "DATE: Mon, 07 Dec 2026 00:00:00 GMT",
+    "EXT:",
+    "LOCATION: http://192.168.62.20:5000/rootDesc.xml",
+    "SERVER: Ubuntu/26.04 UPnP/1.0 MiniUPnPd/2.1",
+    "ST: upnp:rootdevice",
+    "USN: uuid:Lab-SSDP-Reflector::upnp:rootdevice",
+    "X-User-Agent: redsonic",
+    "", ""
+]) * 10  # aumentar para mayor factor
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+sock.bind(("", SSDP_PORT))
+
+mreq = struct.pack("4s4s", socket.inet_aton(SSDP_ADDR), socket.inet_aton("0.0.0.0"))
+sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+
+print(f"SSDP escuchando en {SSDP_PORT}...")
+while True:
+    data, addr = sock.recvfrom(1024)
+    if b"M-SEARCH" in data:
+        req_size = len(data)
+        resp_size = len(RESPONSE.encode())
+        print(f"M-SEARCH desde {addr[0]} | req={req_size}B resp={resp_size}B factor=x{resp_size//req_size}")
+        sock.sendto(RESPONSE.encode(), addr)
+EOF
+sudo python3 /tmp/ssdp_server.py
+```
+
+**VM2 — M-SEARCH:**
+```bash
+echo -e "M-SEARCH * HTTP/1.1\r\nHOST:239.255.255.250:1900\r\nMAN:\"ssdp:discover\"\r\nMX:1\r\nST:ssdp:all\r\n\r\n" | nc -u -w1 192.168.62.20 1900
+```
+
+**Qué observar:** req=91B, resp=834B+ (factor ×9 con *3, ×30 con *10).
+
 ---
 
 ## Caso 7 — ICMP atípico
