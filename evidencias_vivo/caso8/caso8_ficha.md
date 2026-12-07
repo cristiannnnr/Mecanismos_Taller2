@@ -1,7 +1,7 @@
 # Ficha de hallazgo — caso8
 
   Identificador         : CASO-08-VIVO
-  Fecha/hora            : 2026-12-06T17:47:44-05:00
+  Fecha/hora            : 2026-12-07T09:01:33-05:00
   Origen/destino        : ['192.168.50.100'] → 192.168.50.20 (TCP)
   Observación           : 354 SYN a 304 puertos; 304 RST/ACK; 7 SYN/ACK.
   Hipótesis             : Barrido de puertos con herramienta automática (orden secuencial, intervalo regular).

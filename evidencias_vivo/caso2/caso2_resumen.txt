@@ -3,7 +3,7 @@ variante=base quick=True escala=1.0
 
 Métricas:
   Consultas DNS: 110
-  Tasa: 14.29 q/s = 857 q/min
+  Tasa: 14.25 q/s = 855 q/min
   Tipos de registro: {'1': 12, 'TXT': 98}
   Proporción TXT: 89 %
   Dominio base: {'lab.internal': 12, 'exfil-test.lab.internal': 98}

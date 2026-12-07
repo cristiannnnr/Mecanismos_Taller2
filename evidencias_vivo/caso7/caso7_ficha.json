@@ -2,7 +2,7 @@
   "caso": "caso7",
   "ficha": {
     "identificador": "CASO-07-VIVO",
-    "fecha_hora": "2026-12-06T17:47:29-05:00",
+    "fecha_hora": "2026-12-07T08:46:50-05:00",
     "origen_destino": "['192.168.50.100'] → ['192.168.50.20'] (ICMP)",
     "observacion": "49 Echo Request, 1200/min, payload [56, 1472] B, 26 Echo Reply.",
     "hipotesis": "Inundación/prueba de carga unidireccional (entropía baja).",

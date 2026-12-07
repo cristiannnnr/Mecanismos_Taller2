@@ -1,7 +1,7 @@
 # Ficha de hallazgo — caso6
 
   Identificador         : CASO-06-VIVO
-  Fecha/hora            : 2026-12-06T20:58:05-05:00
+  Fecha/hora            : 2026-12-07T11:27:18-05:00
   Origen/destino        : reflector 192.168.50.53:53 → víctima 192.168.50.10
   Observación           : 57 respuestas UDP/53 (78773 B) frente a 105 solicitudes (8087 B); factor 9.7x.
   Hipótesis             : Reflexión con origen falsificado = víctima; el reflector amplifica la respuesta.

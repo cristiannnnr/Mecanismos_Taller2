@@ -2,9 +2,9 @@
   "caso": "caso1",
   "ficha": {
     "identificador": "CASO-01-VIVO",
-    "fecha_hora": "2026-12-06T20:35:58-05:00",
-    "origen_destino": "5740 IP 10.0.0.0/16 → 192.168.50.20:80/TCP",
-    "observacion": "6005 SYN sin ACK en 6.28 s; 3029 SYN/ACK; 6 ACK finales.",
+    "fecha_hora": "2026-12-07T08:54:41-05:00",
+    "origen_destino": "1582 IP 10.0.0.0/16 → 192.168.50.20:80/TCP",
+    "observacion": "1605 SYN sin ACK en 5.50 s; 829 SYN/ACK; 6 ACK finales.",
     "hipotesis": "Inundación SYN con direcciones de origen falsificadas.",
     "alternativas_benignas": "Pico legítimo de clientes, prueba de carga, reintentos tras un balanceador.",
     "validacion": "tcp.flags.syn==1 && tcp.flags.ack==0; conteo de orígenes únicos y ventana TCP fija.",
@@ -13,13 +13,13 @@
     "integridad": ""
   },
   "metricas": {
-    "SYN (sin ACK)": 6005,
-    "SYN/ACK": 3029,
+    "SYN (sin ACK)": 1605,
+    "SYN/ACK": 829,
     "ACK final": 6,
-    "IP origen distintas": 5740,
-    "IP con un solo SYN": "5488 (95.6 %)",
-    "Relación SYN:SYN/ACK": "2.0 : 1",
-    "Tasa media": "956 SYN/s",
+    "IP origen distintas": 1582,
+    "IP con un solo SYN": "1562 (98.7 %)",
+    "Relación SYN:SYN/ACK": "1.9 : 1",
+    "Tasa media": "292 SYN/s",
     "Ventana TCP": [
       8192,
       64240
@@ -31,13 +31,13 @@
       "rule_id": "LAB-01",
       "case": "caso1",
       "severity": "alta",
-      "summary": "Inundación SYN: 6005 SYN desde 5740 orígenes; 3029 SYN/ACK pero solo 6 ACK finales (0.2% de handshakes completos).",
+      "summary": "Inundación SYN: 1605 SYN desde 1582 orígenes; 829 SYN/ACK pero solo 6 ACK finales (0.7% de handshakes completos).",
       "evidence": {
-        "syn": 6005,
-        "synack": 3029,
+        "syn": 1605,
+        "synack": 829,
         "ack": 6,
-        "unique_src": 5740,
-        "completion": 0.002
+        "unique_src": 1582,
+        "completion": 0.007
       },
       "requires_human_review": true,
       "ts": 0.0

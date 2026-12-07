@@ -2,7 +2,7 @@
   "caso": "caso2",
   "ficha": {
     "identificador": "CASO-02-VIVO",
-    "fecha_hora": "2026-12-06T17:48:21-05:00",
+    "fecha_hora": "2026-12-07T08:25:14-05:00",
     "origen_destino": "192.168.50.10 → 192.168.50.53 (UDP/53)",
     "observacion": "110 consultas, 89 % TXT, etiqueta media 32 car, entropía 3.98 bits/car.",
     "hipotesis": "Exfiltración por túnel DNS en etiquetas Base64.",
@@ -14,7 +14,7 @@
   },
   "metricas": {
     "Consultas DNS": 110,
-    "Tasa": "14.29 q/s = 857 q/min",
+    "Tasa": "14.25 q/s = 855 q/min",
     "Tipos de registro": {
       "1": 12,
       "TXT": 98

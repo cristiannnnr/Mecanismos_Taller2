@@ -1,7 +1,7 @@
 # Ficha de hallazgo — caso7
 
   Identificador         : CASO-07-VIVO
-  Fecha/hora            : 2026-12-06T17:47:29-05:00
+  Fecha/hora            : 2026-12-07T08:46:50-05:00
   Origen/destino        : ['192.168.50.100'] → ['192.168.50.20'] (ICMP)
   Observación           : 49 Echo Request, 1200/min, payload [56, 1472] B, 26 Echo Reply.
   Hipótesis             : Inundación/prueba de carga unidireccional (entropía baja).

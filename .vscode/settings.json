@@ -1,0 +1,15 @@
+{
+  "terminal.integrated.env.linux": {
+    "PATH": "${workspaceFolder}/bin:${env:PATH}",
+    "GDK_PIXBUF_MODULEDIR": null,
+    "GDK_PIXBUF_MODULE_FILE": null,
+    "GIO_LAUNCHED_DESKTOP_FILE": null,
+    "GIO_LAUNCHED_DESKTOP_FILE_PID": null,
+    "GIO_MODULE_DIR": null,
+    "GSETTINGS_SCHEMA_DIR": null,
+    "GTK_EXE_PREFIX": null,
+    "GTK_IM_MODULE_FILE": null,
+    "GTK_MODULES": null,
+    "GTK_PATH": null
+  }
+}

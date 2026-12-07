@@ -1,7 +1,7 @@
 # Ficha de hallazgo — caso2
 
   Identificador         : CASO-02-VIVO
-  Fecha/hora            : 2026-12-06T17:48:21-05:00
+  Fecha/hora            : 2026-12-07T08:25:14-05:00
   Origen/destino        : 192.168.50.10 → 192.168.50.53 (UDP/53)
   Observación           : 110 consultas, 89 % TXT, etiqueta media 32 car, entropía 3.98 bits/car.
   Hipótesis             : Exfiltración por túnel DNS en etiquetas Base64.
@@ -14,7 +14,7 @@
 ## Métricas medidas en vivo
 
 - **Consultas DNS**: 110
-- **Tasa**: 14.29 q/s = 857 q/min
+- **Tasa**: 14.25 q/s = 855 q/min
 - **Tipos de registro**: {'1': 12, 'TXT': 98}
 - **Proporción TXT**: 89 %
 - **Dominio base**: {'lab.internal': 12, 'exfil-test.lab.internal': 98}

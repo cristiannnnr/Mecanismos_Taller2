@@ -376,6 +376,11 @@ caso6, caso4, caso9, caso10, parte2).
   aparecen las 28 tramas (ARP, 6 sesiones y 6 RST) numeradas desde 1, con tiempo relativo.
 - Al terminar el caso, la ventana de Wireshark queda abierta con una captura en un archivo
   temporal sin guardar: guárdala (*File → Save As*) o abre la de `evidencias_vivo/`.
+- En este equipo, Qt selecciona el tema GTK3 por `XDG_CURRENT_DESKTOP=ubuntu:GNOME`; ese
+  complemento aborta al consultar el esquema `antialiasing`. La configuración de este workspace
+  pone `bin/` al principio del `PATH` y limpia las rutas GTK/GIO heredadas de VS Code Snap. El
+  lanzador `bin/wireshark` fija `XDG_CURRENT_DESKTOP=KDE` solo para Wireshark. Cierra los
+  terminales integrados ya abiertos, crea uno nuevo y ejecuta `wireshark -r <captura>`.
 
 ### 4.5 Qué escribe cada ejecución
 
