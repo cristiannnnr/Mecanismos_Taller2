@@ -1,20 +1,20 @@
 === caso1 — TCP SYN Flood: cola SYN y mitigación con cookies ===
-variante=base quick=True escala=1.0
+variante=base quick=False escala=1.0
 
 Métricas:
-  SYN (sin ACK): 1605
-  SYN/ACK: 829
+  SYN (sin ACK): 6005
+  SYN/ACK: 3029
   ACK final: 6
-  IP origen distintas: 1582
-  IP con un solo SYN: 1562 (98.7 %)
-  Relación SYN:SYN/ACK: 1.9 : 1
-  Tasa media: 291 SYN/s
+  IP origen distintas: 5740
+  IP con un solo SYN: 5488 (95.6 %)
+  Relación SYN:SYN/ACK: 2.0 : 1
+  Tasa media: 956 SYN/s
   Ventana TCP: [8192, 64240]
   Opciones TCP en SYN: 100 bytes
 
 Alertas:
-  [alta] LAB-01: Inundación SYN: 1605 SYN desde 1582 orígenes; 829 SYN/ACK pero solo 6 ACK finales (0.7% de handshakes completos).
+  [alta] LAB-01: Inundación SYN: 6005 SYN desde 5740 orígenes; 3029 SYN/ACK pero solo 6 ACK finales (0.2% de handshakes completos).
 
 Aserciones de fase:
-  [OK] evento: SYN capturados=1605; SYN_RECV con cookies OFF=9
+  [OK] evento: SYN capturados=6005; SYN_RECV con cookies OFF=9
   [OK] mitigación: cliente legítimo: cookies OFF ⇒ falló, cookies ON ⇒ conecta; SYN_RECV OFF=9 ON=9

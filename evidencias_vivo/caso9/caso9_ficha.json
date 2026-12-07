@@ -2,7 +2,7 @@
   "caso": "caso9",
   "ficha": {
     "identificador": "CASO-09-VIVO",
-    "fecha_hora": "2026-12-06T02:08:49-05:00",
+    "fecha_hora": "2026-12-06T17:48:58-05:00",
     "origen_destino": "atacante 192.168.50.100 → activo 192.168.50.20 (varias fuentes)",
     "observacion": "3 señales → 1 incidente(s); principal score 76 (Alto).",
     "hipotesis": "Reconocimiento seguido de inundación desde un mismo host contra un activo crítico.",

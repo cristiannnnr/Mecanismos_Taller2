@@ -1,7 +1,7 @@
 # Ficha de hallazgo — caso3
 
   Identificador         : CASO-03-VIVO
-  Fecha/hora            : 2026-12-06T02:07:50-05:00
+  Fecha/hora            : 2026-12-06T17:47:38-05:00
   Origen/destino        : lab-analyst 192.168.50.10 → lab-web 192.168.50.20 (inventario autorizado)
   Observación           : 10 servicios expuestos; críticos (riesgo≥16): [21, 23, 80, 8080]; FTP/Telnet en texto claro.
   Hipótesis             : Servicios heredados sin necesidad operativa, con cifrado ausente o versiones con CVE.

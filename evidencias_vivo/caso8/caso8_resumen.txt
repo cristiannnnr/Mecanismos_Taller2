@@ -16,3 +16,4 @@ Alertas:
 Aserciones de fase:
   [OK] evento: puertos abiertos detectados=[21, 22, 80, 443, 3306, 8080, 8443] (esperados [21, 22, 80, 443, 3306, 8080, 8443])
   [OK] mitigación: regla nft de bloqueo del origen: presente
+  [OK] verificación: re-escaneo bajo bloqueo (tcp.window_size_value==2048): 50 SYN, 0 con respuesta (SYN/ACK o RST); esperado 0

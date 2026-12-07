@@ -2,9 +2,9 @@
   "caso": "caso6",
   "ficha": {
     "identificador": "CASO-06-VIVO",
-    "fecha_hora": "2026-12-06T02:08:29-05:00",
+    "fecha_hora": "2026-12-06T17:50:42-05:00",
     "origen_destino": "reflector 192.168.50.53:53 → víctima 192.168.50.10",
-    "observacion": "45 respuestas UDP/53 (62177 B) frente a 45 solicitudes (3467 B); factor 17.9x.",
+    "observacion": "57 respuestas UDP/53 (78773 B) frente a 105 solicitudes (8087 B); factor 9.7x.",
     "hipotesis": "Reflexión con origen falsificado = víctima; el reflector amplifica la respuesta.",
     "alternativas_benignas": "Ráfaga legítima de consultas DNSSEC o respuestas grandes solicitadas.",
     "validacion": "Correlación solicitud/respuesta por cliente; asimetría de bytes; destino concentrado.",
@@ -13,14 +13,14 @@
     "integridad": ""
   },
   "metricas": {
-    "Solicitudes UDP/53": 45,
-    "Respuestas UDP/53": 45,
-    "Bytes solicitud": 3467,
-    "Bytes respuesta": 62177,
-    "Factor de amplificación": "17.93x",
+    "Solicitudes UDP/53": 105,
+    "Respuestas UDP/53": 57,
+    "Bytes solicitud": 8087,
+    "Bytes respuesta": 78773,
+    "Factor de amplificación": "9.74x",
     "Víctima (más respuestas)": "192.168.50.10 (100% de respuestas)",
     "Reflectores": {
-      "192.168.50.53": 45
+      "192.168.50.53": 57
     }
   },
   "alertas": [
@@ -28,11 +28,11 @@
       "rule_id": "LAB-06",
       "case": "caso6",
       "severity": "alta",
-      "summary": "Reflexión/amplificación UDP: factor 17.9x, 45 respuestas concentradas en 192.168.50.10 (100%).",
+      "summary": "Reflexión/amplificación UDP: factor 9.7x, 57 respuestas concentradas en 192.168.50.10 (100%).",
       "evidence": {
-        "factor": 17.93,
+        "factor": 9.74,
         "victim": "192.168.50.10",
-        "responses": 45
+        "responses": 57
       },
       "requires_human_review": true,
       "ts": 0.0

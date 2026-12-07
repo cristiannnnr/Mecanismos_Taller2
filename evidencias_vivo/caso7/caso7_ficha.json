@@ -2,9 +2,9 @@
   "caso": "caso7",
   "ficha": {
     "identificador": "CASO-07-VIVO",
-    "fecha_hora": "2026-12-06T02:15:47-05:00",
+    "fecha_hora": "2026-12-06T17:47:29-05:00",
     "origen_destino": "['192.168.50.100'] → ['192.168.50.20'] (ICMP)",
-    "observacion": "25 Echo Request, 480/min, payload [56, 1472] B, 25 Echo Reply.",
+    "observacion": "49 Echo Request, 1200/min, payload [56, 1472] B, 26 Echo Reply.",
     "hipotesis": "Inundación/prueba de carga unidireccional (entropía baja).",
     "alternativas_benignas": "Diagnóstico intensivo, monitorización o MTU discovery.",
     "validacion": "icmp.type==8 && data.len>100; tasa, tamaño, entropía y periodicidad.",
@@ -13,17 +13,17 @@
     "integridad": ""
   },
   "metricas": {
-    "Echo Request (tipo 8)": 25,
-    "Echo Reply (tipo 0)": 25,
-    "Tasa media": "338 Echo Request/min (4.4 s de captura)",
-    "Tasa pico": "480 Echo Request/min (8/s)",
+    "Echo Request (tipo 8)": 49,
+    "Echo Reply (tipo 0)": 26,
+    "Tasa media": "481 Echo Request/min (6.1 s de captura)",
+    "Tasa pico": "1200 Echo Request/min (20/s)",
     "Tamaño de payload": {
       "56": 7,
-      "1472": 18
+      "1472": 42
     },
-    "Entropía (carga grande)": "media=0.00 bits/byte sobre 18 paquetes",
-    "Patrón byte=seq%256": "18 de 18",
-    "Intervalo entre paquetes": "media=168 ms desv=98 ms",
+    "Entropía (carga grande)": "media=0.00 bits/byte sobre 42 paquetes",
+    "Patrón byte=seq%256": "42 de 42",
+    "Intervalo entre paquetes": "media=127 ms desv=184 ms",
     "Origen → destino": "['192.168.50.100'] → ['192.168.50.20']"
   },
   "alertas": [
@@ -31,10 +31,10 @@
       "rule_id": "LAB-07",
       "case": "caso7",
       "severity": "media",
-      "summary": "Volumen ICMP anómalo: 25 Echo Request, pico 480/min, payload [56, 1472] B. Entropía ~0: inundación/prueba unidireccional, no túnel.",
+      "summary": "Volumen ICMP anómalo: 49 Echo Request, pico 1200/min, payload [56, 1472] B. Entropía ~0: inundación/prueba unidireccional, no túnel.",
       "evidence": {
-        "echo_req": 25,
-        "rate_min": 480,
+        "echo_req": 49,
+        "rate_min": 1200,
         "entropy_mean": 0.0
       },
       "requires_human_review": true,

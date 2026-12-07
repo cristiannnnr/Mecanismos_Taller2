@@ -2,18 +2,18 @@
 variante=base quick=True escala=1.0
 
 Métricas:
-  Consultas DNS: 72
-  Tasa: 13.26 q/s = 795 q/min
-  Tipos de registro: {'1': 12, 'TXT': 60}
-  Proporción TXT: 83 %
-  Dominio base: {'lab.internal': 12, 'exfil-test.lab.internal': 60}
-  Longitud etiqueta: min=3 media=29.8 max=36
-  Entropía etiqueta: min=-0.00 media=3.81 max=4.37 bits/car
-  Etiquetas distintas: 35 de 72
+  Consultas DNS: 110
+  Tasa: 14.29 q/s = 857 q/min
+  Tipos de registro: {'1': 12, 'TXT': 98}
+  Proporción TXT: 89 %
+  Dominio base: {'lab.internal': 12, 'exfil-test.lab.internal': 98}
+  Longitud etiqueta: min=3 media=31.6 max=36
+  Entropía etiqueta: min=-0.00 media=3.98 max=4.37 bits/car
+  Etiquetas distintas: 35 de 110
 
 Alertas:
-  [alta] LAB-02: Posible túnel DNS: etiqueta media 30 car, entropía 3.81 bits/car, 83 % TXT.
+  [alta] LAB-02: Posible túnel DNS: etiqueta media 32 car, entropía 3.98 bits/car, 89 % TXT.
 
 Aserciones de fase:
-  [OK] evento: alerta LAB-02 presente; consultas=72, TXT=83 %, min=-0.00 media=3.81 max=4.37 bits/car
-  [OK] mitigación: límite de tasa UDP/53 (RRL) en el resolver: aplicado
+  [OK] evento: alerta LAB-02 presente; consultas=110, TXT=89 %, min=-0.00 media=3.98 max=4.37 bits/car
+  [OK] mitigación: ráfaga bajo el límite (dns.id ≥ 0xf000): 30 consultas, 8 respuestas (limitada); regla nft: aplicada

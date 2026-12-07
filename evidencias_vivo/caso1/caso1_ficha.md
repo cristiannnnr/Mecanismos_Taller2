@@ -1,9 +1,9 @@
 # Ficha de hallazgo — caso1
 
   Identificador         : CASO-01-VIVO
-  Fecha/hora            : 2026-12-06T02:07:32-05:00
-  Origen/destino        : 1582 IP 10.0.0.0/16 → 192.168.50.20:80/TCP
-  Observación           : 1605 SYN sin ACK en 5.51 s; 829 SYN/ACK; 6 ACK finales.
+  Fecha/hora            : 2026-12-06T20:22:02-05:00
+  Origen/destino        : 5740 IP 10.0.0.0/16 → 192.168.50.20:80/TCP
+  Observación           : 6005 SYN sin ACK en 6.28 s; 3029 SYN/ACK; 6 ACK finales.
   Hipótesis             : Inundación SYN con direcciones de origen falsificadas.
   Alternativas benignas : Pico legítimo de clientes, prueba de carga, reintentos tras un balanceador.
   Validación            : tcp.flags.syn==1 && tcp.flags.ack==0; conteo de orígenes únicos y ventana TCP fija.
@@ -13,18 +13,18 @@
 
 ## Métricas medidas en vivo
 
-- **SYN (sin ACK)**: 1605
-- **SYN/ACK**: 829
+- **SYN (sin ACK)**: 6005
+- **SYN/ACK**: 3029
 - **ACK final**: 6
-- **IP origen distintas**: 1582
-- **IP con un solo SYN**: 1562 (98.7 %)
-- **Relación SYN:SYN/ACK**: 1.9 : 1
-- **Tasa media**: 291 SYN/s
+- **IP origen distintas**: 5740
+- **IP con un solo SYN**: 5488 (95.6 %)
+- **Relación SYN:SYN/ACK**: 2.0 : 1
+- **Tasa media**: 956 SYN/s
 - **Ventana TCP**: [8192, 64240]
 - **Opciones TCP en SYN**: 100 bytes
 
 ## Alertas
-- `LAB-01` (alta): Inundación SYN: 1605 SYN desde 1582 orígenes; 829 SYN/ACK pero solo 6 ACK finales (0.7% de handshakes completos).  — requiere revisión humana
+- `LAB-01` (alta): Inundación SYN: 6005 SYN desde 5740 orígenes; 3029 SYN/ACK pero solo 6 ACK finales (0.2% de handshakes completos).  — requiere revisión humana
 
 ## Herramientas y versiones
 - python: 3.12.7

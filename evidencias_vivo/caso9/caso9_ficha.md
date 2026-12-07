@@ -1,7 +1,7 @@
 # Ficha de hallazgo — caso9
 
   Identificador         : CASO-09-VIVO
-  Fecha/hora            : 2026-12-06T02:08:49-05:00
+  Fecha/hora            : 2026-12-06T17:48:58-05:00
   Origen/destino        : atacante 192.168.50.100 → activo 192.168.50.20 (varias fuentes)
   Observación           : 3 señales → 1 incidente(s); principal score 76 (Alto).
   Hipótesis             : Reconocimiento seguido de inundación desde un mismo host contra un activo crítico.

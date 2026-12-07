@@ -1,9 +1,9 @@
 # Ficha de hallazgo — caso2
 
   Identificador         : CASO-02-VIVO
-  Fecha/hora            : 2026-12-06T02:07:43-05:00
+  Fecha/hora            : 2026-12-06T17:48:21-05:00
   Origen/destino        : 192.168.50.10 → 192.168.50.53 (UDP/53)
-  Observación           : 72 consultas, 83 % TXT, etiqueta media 30 car, entropía 3.81 bits/car.
+  Observación           : 110 consultas, 89 % TXT, etiqueta media 32 car, entropía 3.98 bits/car.
   Hipótesis             : Exfiltración por túnel DNS en etiquetas Base64.
   Alternativas benignas : Telemetría, antivirus o CDN que usan subdominios dinámicos.
   Validación            : udp.port==53 && dns; longitud y entropía de la primera etiqueta; tasa por cliente.
@@ -13,17 +13,17 @@
 
 ## Métricas medidas en vivo
 
-- **Consultas DNS**: 72
-- **Tasa**: 13.26 q/s = 795 q/min
-- **Tipos de registro**: {'1': 12, 'TXT': 60}
-- **Proporción TXT**: 83 %
-- **Dominio base**: {'lab.internal': 12, 'exfil-test.lab.internal': 60}
-- **Longitud etiqueta**: min=3 media=29.8 max=36
-- **Entropía etiqueta**: min=-0.00 media=3.81 max=4.37 bits/car
-- **Etiquetas distintas**: 35 de 72
+- **Consultas DNS**: 110
+- **Tasa**: 14.29 q/s = 857 q/min
+- **Tipos de registro**: {'1': 12, 'TXT': 98}
+- **Proporción TXT**: 89 %
+- **Dominio base**: {'lab.internal': 12, 'exfil-test.lab.internal': 98}
+- **Longitud etiqueta**: min=3 media=31.6 max=36
+- **Entropía etiqueta**: min=-0.00 media=3.98 max=4.37 bits/car
+- **Etiquetas distintas**: 35 de 110
 
 ## Alertas
-- `LAB-02` (alta): Posible túnel DNS: etiqueta media 30 car, entropía 3.81 bits/car, 83 % TXT.  — requiere revisión humana
+- `LAB-02` (alta): Posible túnel DNS: etiqueta media 32 car, entropía 3.98 bits/car, 89 % TXT.  — requiere revisión humana
 
 ## Herramientas y versiones
 - python: 3.12.7

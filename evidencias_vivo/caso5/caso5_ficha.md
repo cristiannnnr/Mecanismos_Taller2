@@ -1,28 +1,28 @@
 # Ficha de hallazgo — caso5
 
   Identificador         : CASO-05-VIVO
-  Fecha/hora            : 2026-12-06T02:11:39-05:00
+  Fecha/hora            : 2026-12-06T17:48:08-05:00
   Origen/destino        : 192.168.50.20 (02:aa:00:00:00:01)
-  Observación           : 6 sesiones con handshake y RST; 0 bytes de datos; 6 cierres FIN.
-  Hipótesis             : RST heterogéneos: revisar posible inyección o desincronización.
-  Alternativas benignas : Reinicio de servicio, firewall o pérdida de conectividad.
+  Observación           : 6 sesiones con handshake y RST; 0 bytes de datos; 0 cierres FIN.
+  Hipótesis             : Patrón consistente con timeout de la tabla de estados del gateway (RST tras inactividad, seq válido, un solo emisor, cero datos).
+  Alternativas benignas : Confirmar con el log del gateway; no se infiere manipulación.
   Validación            : tcp.flags.reset==1; tiempo handshake→RST, validez de seq y MAC emisora.
-  Severidad             : Media-alta: requiere correlación adicional.
+  Severidad             : Media: no hay evidencia de inyección.
   Acción                : Validar contra el log del gateway; TLS correcto, segmentación y detección IDS.
   Integridad            : (pendiente: se completa al cerrar la evidencia)
 
 ## Métricas medidas en vivo
 
-- **Conteo por flags**: {'SYN': 6, 'SYN, ACK': 6, 'ACK': 18, 'RST': 6, 'FIN, ACK': 6}
+- **Conteo por flags**: {'SYN': 6, 'SYN, ACK': 6, 'ACK': 6, 'RST': 6}
 - **Sesiones handshake+RST**: 6
 - **Bytes de aplicación**: 0
-- **Handshake→RST**: min=3.02s media=3.02s max=3.02s
-- **RST con seq válido**: 0 de 6
-- **Cierres con FIN**: 6
+- **Handshake→RST**: min=3.06s media=3.06s max=3.06s
+- **RST con seq válido**: 6 de 6
+- **Cierres con FIN**: 0
 - **Origen de los RST**: {'192.168.50.20 (02:aa:00:00:00:01)': 6}
 
 ## Alertas
-- `LAB-05` (media): RST fuera de patrón de timeout; correlacionar con logs antes de concluir MITM.  — requiere revisión humana
+- (ninguna)
 
 ## Herramientas y versiones
 - python: 3.12.7

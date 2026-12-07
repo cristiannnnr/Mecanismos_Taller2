@@ -13,6 +13,7 @@ trasera; las versiones se eligen por tener CVE públicos para razonar el riesgo.
 from __future__ import annotations
 
 import json
+import sys
 import time
 
 from ..detect.base import Finding
@@ -42,7 +43,8 @@ class Caso3Servicios(Scenario):
         time.sleep(1.2)
 
     def _inventory(self) -> dict:
-        r = self.node_exec("lab-analyst", ["python", "-m", "netlab.tools.inventory",
+        # sys.executable (no "python"): no depende de que el .venv esté activado en el PATH.
+        r = self.node_exec("lab-analyst", [sys.executable, "-m", "netlab.tools.inventory",
                            "--host", "192.168.50.20", "--ports", ",".join(str(p) for p in LEGACY_PORTS)])
         try:
             return json.loads(getattr(r, "stdout", "") or "{}")

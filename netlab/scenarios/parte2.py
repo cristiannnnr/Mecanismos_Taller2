@@ -76,8 +76,9 @@ class Parte2Tracking(Scenario):
 
     def _assert_flow(self):
         r = self._result.get("resumen", {})
-        ok = r.get("ok") and r.get("403_controles_acceso", 0) >= 2
-        return bool(ok), (f"flujo OK={r.get('ok')}, controles 403={r.get('403_controles_acceso')}/2")
+        ok = r.get("ok") and r.get("403_controles_acceso", 0) >= 2 and r.get("ws_push_ok")
+        return bool(ok), (f"flujo OK={r.get('ok')}, controles 403={r.get('403_controles_acceso')}/2, "
+                          f"WebSocket empuja las 2 ubicaciones={r.get('ws_push_ok')}")
 
     def cleanup(self) -> None:
         super().cleanup()

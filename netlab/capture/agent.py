@@ -28,6 +28,7 @@ from ..net.pcap import PcapWriter, pcap_sha256
 ETH_P_ALL = 0x0003
 SOL_PACKET = 263
 PACKET_STATISTICS = 6
+PACKET_OUTGOING = 4   # sll_pkttype de las tramas que el propio host acaba de transmitir
 
 # callback(data_crudo, ts_wall, evento)
 PacketHook = Callable[[bytes, float, Event], None]
@@ -78,11 +79,18 @@ class CaptureAgent:
             if max_packets is not None and self.seen >= max_packets:
                 break
             try:
-                data = self._sock.recv(65535)
+                data, addr = self._sock.recvfrom(65535)
             except socket.timeout:
                 data = None
             except OSError:
                 break
+            # En 'lo' un socket de paquetes ve cada trama DOS veces: al transmitirla
+            # (PACKET_OUTGOING) y al recibirla. Wireshark las mostraría como retransmisiones y
+            # ACK duplicados falsos. libpcap/tcpdump descarta las salientes de 'lo'; aquí igual.
+            # En el puerto espejo 'span' NO se descartan: ahí todas las tramas llegan como
+            # salientes del dispositivo dummy y son la captura legítima.
+            if data and self.iface == "lo" and addr[2] == PACKET_OUTGOING:
+                data = None
             if data:
                 wall = time.time()
                 if self._t0 is None:

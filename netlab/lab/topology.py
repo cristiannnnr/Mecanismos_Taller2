@@ -24,6 +24,11 @@ def build_commands() -> list[Command]:
 
     # 1) namespace del switch y el puente
     cmds.append(["ip", "netns", "add", sw])
+    # Sin IPv6 también en el switch (antes de crear br0/span): las capturas deben traer solo
+    # ARP + IPv4 del laboratorio; la autoconfiguración IPv6 de la interfaz del puente
+    # (Router Solicitation, MLD) aparecía en Wireshark como tráfico que no es del caso.
+    cmds.append(_netns_exec(sw, "sysctl", "-q", "-w", "net.ipv6.conf.all.disable_ipv6=1"))
+    cmds.append(_netns_exec(sw, "sysctl", "-q", "-w", "net.ipv6.conf.default.disable_ipv6=1"))
     cmds.append(_netns_exec(sw, "ip", "link", "add", br, "type", "bridge"))
     cmds.append(_netns_exec(sw, "ip", "link", "set", br, "up"))
     # Evitar que el netfilter de puente (br_netfilter, usado por Docker) filtre

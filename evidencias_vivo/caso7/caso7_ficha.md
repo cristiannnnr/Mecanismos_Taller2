@@ -1,9 +1,9 @@
 # Ficha de hallazgo — caso7
 
   Identificador         : CASO-07-VIVO
-  Fecha/hora            : 2026-12-06T02:15:47-05:00
+  Fecha/hora            : 2026-12-06T17:47:29-05:00
   Origen/destino        : ['192.168.50.100'] → ['192.168.50.20'] (ICMP)
-  Observación           : 25 Echo Request, 480/min, payload [56, 1472] B, 25 Echo Reply.
+  Observación           : 49 Echo Request, 1200/min, payload [56, 1472] B, 26 Echo Reply.
   Hipótesis             : Inundación/prueba de carga unidireccional (entropía baja).
   Alternativas benignas : Diagnóstico intensivo, monitorización o MTU discovery.
   Validación            : icmp.type==8 && data.len>100; tasa, tamaño, entropía y periodicidad.
@@ -13,18 +13,18 @@
 
 ## Métricas medidas en vivo
 
-- **Echo Request (tipo 8)**: 25
-- **Echo Reply (tipo 0)**: 25
-- **Tasa media**: 338 Echo Request/min (4.4 s de captura)
-- **Tasa pico**: 480 Echo Request/min (8/s)
-- **Tamaño de payload**: {'56': 7, '1472': 18}
-- **Entropía (carga grande)**: media=0.00 bits/byte sobre 18 paquetes
-- **Patrón byte=seq%256**: 18 de 18
-- **Intervalo entre paquetes**: media=168 ms desv=98 ms
+- **Echo Request (tipo 8)**: 49
+- **Echo Reply (tipo 0)**: 26
+- **Tasa media**: 481 Echo Request/min (6.1 s de captura)
+- **Tasa pico**: 1200 Echo Request/min (20/s)
+- **Tamaño de payload**: {'56': 7, '1472': 42}
+- **Entropía (carga grande)**: media=0.00 bits/byte sobre 42 paquetes
+- **Patrón byte=seq%256**: 42 de 42
+- **Intervalo entre paquetes**: media=127 ms desv=184 ms
 - **Origen → destino**: ['192.168.50.100'] → ['192.168.50.20']
 
 ## Alertas
-- `LAB-07` (media): Volumen ICMP anómalo: 25 Echo Request, pico 480/min, payload [56, 1472] B. Entropía ~0: inundación/prueba unidireccional, no túnel.  — requiere revisión humana
+- `LAB-07` (media): Volumen ICMP anómalo: 49 Echo Request, pico 1200/min, payload [56, 1472] B. Entropía ~0: inundación/prueba unidireccional, no túnel.  — requiere revisión humana
 
 ## Herramientas y versiones
 - python: 3.12.7

@@ -2,17 +2,17 @@
 variante=base quick=True escala=1.0
 
 Métricas:
-  Solicitudes UDP/53: 45
-  Respuestas UDP/53: 45
-  Bytes solicitud: 3467
-  Bytes respuesta: 62177
-  Factor de amplificación: 17.93x
+  Solicitudes UDP/53: 105
+  Respuestas UDP/53: 57
+  Bytes solicitud: 8087
+  Bytes respuesta: 78773
+  Factor de amplificación: 9.74x
   Víctima (más respuestas): 192.168.50.10 (100% de respuestas)
-  Reflectores: {'192.168.50.53': 45}
+  Reflectores: {'192.168.50.53': 57}
 
 Alertas:
-  [alta] LAB-06: Reflexión/amplificación UDP: factor 17.9x, 45 respuestas concentradas en 192.168.50.10 (100%).
+  [alta] LAB-06: Reflexión/amplificación UDP: factor 9.7x, 57 respuestas concentradas en 192.168.50.10 (100%).
 
 Aserciones de fase:
-  [OK] evento: alerta LAB-06 presente; factor=17.93x, víctima=192.168.50.10 (100% de respuestas)
-  [OK] mitigación: RRL en el resolver: aplicado
+  [OK] evento: alerta LAB-06 presente; factor=9.74x, víctima=192.168.50.10 (100% de respuestas)
+  [OK] mitigación: reflexión bajo RRL (dns.id ≥ 0xf000): 60 solicitudes falsificadas, 12 respuestas llegan a la víctima (limitada); regla nft: aplicada

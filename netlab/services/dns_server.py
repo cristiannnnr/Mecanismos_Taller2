@@ -50,10 +50,12 @@ def _response(txid: int, question: bytes, qtype: int, amplify: int) -> bytes:
         rdata = bytes([len(txt)]) + txt
         answers = b"\xc0\x0c" + struct.pack("!HHIH", TYPE_TXT, 1, 30, len(rdata)) + rdata
         count = 1
-    # amplificación opcional (Caso 6): rellenar con registros TXT adicionales
+    # amplificación opcional (Caso 6): rellenar con registros TXT adicionales VÁLIDOS.
+    # En un TXT, cada <character-string> lleva su longitud en el primer byte (máx. 255) y debe
+    # coincidir con los bytes que siguen; si no, Wireshark marca «Malformed Packet».
     for _ in range(max(0, amplify)):
         pad = b"A" * 200
-        rdata = bytes([255]) + pad[:255]
+        rdata = bytes([len(pad)]) + pad
         answers += b"\xc0\x0c" + struct.pack("!HHIH", TYPE_TXT, 1, 30, len(rdata)) + rdata
         count += 1
     header = struct.pack("!HHHHHH", txid, 0x8400, 1, count, 0, 0)

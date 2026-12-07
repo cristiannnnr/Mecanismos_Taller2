@@ -26,17 +26,36 @@ def _peer_cert(host: str, port: int, timeout: float = 4.0):
             return x509.load_der_x509_certificate(der), tls.version(), tls.cipher()
 
 
-def _accepts_old_tls(host: str, port: int) -> bool:
+def _accepts_old_tls(host: str, port: int) -> bool | None:
+    """¿Acepta el servidor TLS 1.0/1.1?  ``True`` / ``False`` / ``None`` (no se pudo probar).
+
+    OpenSSL 3 (Ubuntu) NO ofrece TLS < 1.2 con la configuración por defecto: sin bajar el
+    nivel de seguridad a 0 el cliente ni siquiera envía el ClientHello. Si se tratara ese
+    fallo local como "el servidor lo rechaza", un servidor que sí acepta TLS 1.0 pasaría la
+    auditoría (falso negativo). Por eso aquí:
+
+    * el cliente baja a ``@SECLEVEL=0`` y limita el máximo a TLS 1.1;
+    * una alerta del servidor (``protocol_version``, ``handshake_failure``) => ``False``;
+    * cualquier fallo local o de red (no es una respuesta del servidor) => ``None``.
+    """
     try:
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
+        ctx.set_ciphers("ALL:@SECLEVEL=0")
+        ctx.minimum_version = ssl.TLSVersion.TLSv1
         ctx.maximum_version = ssl.TLSVersion.TLSv1_1
+    except (ssl.SSLError, ValueError):
+        return None  # este OpenSSL local no puede ofrecer TLS < 1.2
+    try:
         with socket.create_connection((host, port), timeout=3) as raw:
             with ctx.wrap_socket(raw, server_hostname=host) as tls:
                 return tls.version() in ("TLSv1", "TLSv1.1")
-    except (ssl.SSLError, OSError, ValueError):
-        return False
+    except ssl.SSLError as exc:
+        # Una alerta TLS del servidor llega como "...ALERT..." (p. ej. TLSV1_ALERT_PROTOCOL_VERSION).
+        return False if "ALERT" in str(exc).upper() else None
+    except (OSError, ValueError):
+        return None
 
 
 def audit(host: str, port: int) -> dict:
@@ -57,10 +76,12 @@ def audit(host: str, port: int) -> dict:
     old_tls = _accepts_old_tls(host, port)
     result.update(version=version, cipher=cipher[0] if cipher else None,
                   subject=subject, issuer=issuer,
-                  not_after=not_after.isoformat(), expired=expired, self_signed=self_signed)
+                  not_after=not_after.isoformat(), expired=expired, self_signed=self_signed,
+                  accepts_old_tls=old_tls)
     result["checks"] = {
         "TLS >= 1.2 (conexión actual)": (version in ("TLSv1.2", "TLSv1.3")),
-        "No acepta TLS 1.0/1.1": (not old_tls),
+        # Solo pasa si el servidor RECHAZÓ explícitamente TLS 1.0/1.1; "no se pudo probar" no cuenta.
+        "No acepta TLS 1.0/1.1": (old_tls is False),
         "Certificado vigente": (not expired),
         "Cadena de confianza (no autofirmado)": (not self_signed),
         "Nombre coincide (lab.internal)": ("lab.internal" in subject.lower()),

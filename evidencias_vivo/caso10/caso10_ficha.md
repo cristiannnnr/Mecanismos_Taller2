@@ -1,9 +1,9 @@
 # Ficha de hallazgo — caso10
 
   Identificador         : CASO-10-VIVO
-  Fecha/hora            : 2026-12-06T02:11:44-05:00
+  Fecha/hora            : 2026-12-06T17:49:05-05:00
   Origen/destino        : lab-analyst 192.168.50.10 → lab-xmpp 192.168.50.30:5222
-  Observación           : Perfil hardened: TLS TLSv1.3, vigente, con cadena de CA; veredicto APROBADO.
+  Observación           : Perfil vulnerable: TLS TLSv1.3, vencido, autofirmado; veredicto FALLA.
   Hipótesis             : Configuración TLS nunca endurecida (perfil vulnerable) o correcta (hardened).
   Alternativas benignas : Entorno de pruebas con certificado interno; compatibilidad con clientes antiguos.
   Validación            : ssl.getpeercert + openssl s_client; verificación de vigencia, cadena, versión y suite.
@@ -13,17 +13,18 @@
 
 ## Métricas medidas en vivo
 
-- **Perfil**: hardened
+- **Perfil**: vulnerable
 - **Alcanzable**: True
 - **Versión TLS negociada**: TLSv1.3
 - **Suite**: TLS_AES_256_GCM_SHA384
 - **Subject**: CN=lab.internal
-- **Issuer**: CN=Lab Internal CA
-- **Vence**: 2027-03-06T07:11:41+00:00
-- **Vencido**: False
-- **Autofirmado**: False
-- **Checklist**: {'TLS >= 1.2 (conexión actual)': True, 'No acepta TLS 1.0/1.1': True, 'Certificado vigente': True, 'Cadena de confianza (no autofirmado)': True, 'Nombre coincide (lab.internal)': True}
-- **Veredicto**: APROBADO
+- **Issuer**: CN=lab.internal
+- **Vence**: 2025-12-06T22:49:01+00:00
+- **Vencido**: True
+- **Autofirmado**: True
+- **Acepta TLS 1.0/1.1**: True
+- **Checklist**: {'TLS >= 1.2 (conexión actual)': True, 'No acepta TLS 1.0/1.1': False, 'Certificado vigente': False, 'Cadena de confianza (no autofirmado)': False, 'Nombre coincide (lab.internal)': True}
+- **Veredicto**: FALLA
 
 ## Alertas
 - (ninguna)

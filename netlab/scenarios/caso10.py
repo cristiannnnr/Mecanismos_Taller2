@@ -10,6 +10,7 @@ analista. La captura muestra el handshake TLS (``tcp.port==5222``).
 from __future__ import annotations
 
 import json
+import sys
 import time
 
 from ..detect.base import Finding
@@ -36,7 +37,8 @@ class Caso10Xmpp(Scenario):
         time.sleep(1.2)
 
     def phase_audit(self) -> None:
-        r = self.node_exec("lab-analyst", ["python", "-m", "netlab.tools.tls_audit",
+        # sys.executable (no "python"): no depende de que el .venv esté activado en el PATH.
+        r = self.node_exec("lab-analyst", [sys.executable, "-m", "netlab.tools.tls_audit",
                            "--host", "192.168.50.30", "--port", "5222"])
         try:
             self._audit = json.loads(getattr(r, "stdout", "") or "{}")
@@ -44,10 +46,22 @@ class Caso10Xmpp(Scenario):
             self._audit = {}
 
     def phase_handshake(self) -> None:
-        # Un par de conexiones TLS más para que el handshake quede en la captura.
-        for _ in range(2):
-            self.node_exec("lab-analyst", ["timeout", "3", "openssl", "s_client",
-                           "-connect", "192.168.50.30:5222", "-brief"])
+        """Conexiones TLS de prueba, de modo que cada versión deje su huella en la captura.
+
+        * TLS 1.3 (por defecto): el ``Certificate`` viaja CIFRADO; Wireshark no lo muestra.
+        * ``-tls1_2``: el ``Certificate`` viaja en claro; ahí se ven vigencia, emisor y sujeto.
+        * ``-tls1_1`` con ``@SECLEVEL=0``: el perfil vulnerable la ACEPTA (ServerHello TLSv1.1);
+          el endurecido responde con una alerta fatal ``protocol_version``.
+        """
+        target = "192.168.50.30:5222"
+        attempts = [
+            ["-brief"],                                                   # TLS 1.3
+            ["-brief"],
+            ["-tls1_2", "-brief"],                                        # certificado en claro
+            ["-tls1_1", "-cipher", "ALL:@SECLEVEL=0", "-brief"],          # versión obsoleta
+        ]
+        for extra in attempts:
+            self.node_exec("lab-analyst", ["timeout", "5", "openssl", "s_client", "-connect", target, *extra])
             time.sleep(0.2)
 
     def _assert_audit(self):
@@ -55,11 +69,18 @@ class Caso10Xmpp(Scenario):
         if not a.get("reachable"):
             return False, f"servidor no alcanzable: {a.get('error')}"
         verdict = a.get("veredicto")
+        old = a.get("accepts_old_tls")
         if self.profile == "vulnerable":
-            ok = verdict == "FALLA" and a.get("expired") and a.get("self_signed")
-            return ok, f"perfil vulnerable ⇒ veredicto={verdict}, vencido={a.get('expired')}, autofirmado={a.get('self_signed')}"
-        ok = a.get("checks", {}).get("Certificado vigente") and a.get("checks", {}).get("Cadena de confianza (no autofirmado)")
-        return bool(ok), f"perfil hardened ⇒ veredicto={verdict}, cert vigente y con cadena"
+            # El perfil vulnerable debe aceptar TLS 1.0/1.1 (accepts_old_tls == True): antes la
+            # auditoría confundía "no pude probarlo" con "el servidor lo rechaza".
+            ok = verdict == "FALLA" and a.get("expired") and a.get("self_signed") and old is True
+            return ok, (f"perfil vulnerable ⇒ veredicto={verdict}, vencido={a.get('expired')}, "
+                        f"autofirmado={a.get('self_signed')}, acepta TLS 1.0/1.1={old}")
+        ok = (a.get("checks", {}).get("Certificado vigente")
+              and a.get("checks", {}).get("Cadena de confianza (no autofirmado)")
+              and old is False)
+        return bool(ok), (f"perfil hardened ⇒ veredicto={verdict}, cert vigente y con cadena, "
+                          f"rechaza TLS 1.0/1.1={old is False}")
 
     def build_phases(self) -> list[Phase]:
         return [
@@ -80,6 +101,7 @@ class Caso10Xmpp(Scenario):
             "Vence": a.get("not_after"),
             "Vencido": a.get("expired"),
             "Autofirmado": a.get("self_signed"),
+            "Acepta TLS 1.0/1.1": a.get("accepts_old_tls"),
             "Checklist": checks,
             "Veredicto": a.get("veredicto"),
         }

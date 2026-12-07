@@ -62,11 +62,14 @@ class Scenario:
     def node_exec(self, node: str, argv: list[str], background: bool = False,
                   service: bool = False) -> subprocess.Popen | subprocess.CompletedProcess:
         full = ["ip", "netns", "exec", node, *argv]
+        # stdin=DEVNULL: los comandos de los nodos nunca deben quedarse esperando teclado
+        # (p. ej. 'openssl s_client' leería de la terminal y retrasaría cada llamada 3 s).
         if background:
-            p = subprocess.Popen(full, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            p = subprocess.Popen(full, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL)
             (self._services if service else self._children).append(p)
             return p
-        return subprocess.run(full, capture_output=True, text=True)
+        return subprocess.run(full, capture_output=True, text=True, stdin=subprocess.DEVNULL)
 
     def node_python(self, node: str, module: str, *args: str, background: bool = False,
                     service: bool = False):
