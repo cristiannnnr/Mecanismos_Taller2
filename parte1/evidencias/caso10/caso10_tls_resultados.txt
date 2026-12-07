@@ -1,0 +1,27 @@
+Verificacion TLS/XMPP â€” Taller 2
+Fecha: 2026-12-06 20:19:38.034795
+
+OpenSSL: OpenSSL 1.1.1s  1 Nov 2022
+
+PUERTOS LOCALES
+------------------------------------------------------------
+127.0.0.1:5222   xmpp-server (STARTTLS)     CERRADO
+127.0.0.1:5223   xmpp-server (TLS directo)  CERRADO
+127.0.0.1:5281   xmpp-bosh (HTTP)           CERRADO
+127.0.0.1:443    HTTPS local                CERRADO
+127.0.0.1:8443   HTTPS alt local            CERRADO
+
+HOSTS EXTERNOS (badssl.com)
+------------------------------------------------------------
+badssl.com                          :443   TLS=N/A  Cipher=N/A  OK=False
+   Error: TimeoutError: timed out
+expired.badssl.com                  :443   TLS=N/A  Cipher=N/A  OK=False
+   Error: TimeoutError: timed out
+self-signed.badssl.com              :443   TLS=N/A  Cipher=N/A  OK=False
+   Error: TimeoutError: _ssl.c:975: The handshake operation timed out
+wrong.host.badssl.com               :443   TLS=N/A  Cipher=N/A  OK=False
+   Error: TimeoutError: _ssl.c:975: The handshake operation timed out
+tls-v1-0.badssl.com                 :1010  TLS=N/A  Cipher=N/A  OK=False
+   Error: SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:992)
+tls-v1-1.badssl.com                 :1011  TLS=N/A  Cipher=N/A  OK=False
+   Error: SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:992)

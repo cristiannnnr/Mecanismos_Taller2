@@ -1,0 +1,12 @@
+Inventario UDP â€” Caso 6
+Fecha: 2026-12-06 20:16:32.812657
+
+Puerto   Servicio       Estado     Accion
+---------------------------------------------
+53       DNS            INACTIVO   OK
+123      NTP            INACTIVO   OK
+500      IKE/VPN        INACTIVO   OK
+1900     SSDP/UPnP      INACTIVO   OK
+5353     mDNS           INACTIVO   OK
+11211    Memcached      INACTIVO   OK
+69       TFTP           INACTIVO   OK

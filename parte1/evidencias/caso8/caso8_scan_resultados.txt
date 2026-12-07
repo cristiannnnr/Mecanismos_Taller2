@@ -1,0 +1,8 @@
+Barrido TCP 1-1024 en 127.0.0.1
+Fecha: 2026-12-06 20:18:52.410046
+Duracion: 94.79s | Tasa: 11 puertos/s
+
+Puerto   Servicio           Estado     Banner
+----------------------------------------------------------------------
+135      rpc                ABIERTO    
+445      smb                ABIERTO    

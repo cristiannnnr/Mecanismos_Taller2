@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip --version)",
+      "Bash(python -c \"import scapy; print\\('scapy OK'\\)\")",
+      "Bash(python -c \"import matplotlib; print\\('matplotlib OK'\\)\")",
+      "Bash(python -c \"import sklearn; print\\('sklearn OK'\\)\")",
+      "Bash(where tshark *)",
+      "Bash(pip install *)",
+      "Bash(python *)",
+      "Bash(Get-ChildItem \"C:\\\\Users\\\\Kris\\\\Documents\\\\Universidad\\\\Mecanismos_de_Seguridad\\\\Taller2\" -Recurse)",
+      "Bash(Select-Object FullName, Length, LastWriteTime)",
+      "Bash(Sort-Object FullName)",
+      "Bash(git checkout *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git branch *)"
+    ]
+  }
+}

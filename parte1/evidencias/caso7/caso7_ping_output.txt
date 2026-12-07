@@ -1,0 +1,41 @@
+ping -n 30 -l 1472 127.0.0.1
+Ejecutado: 2026-12-06 20:17:07.160013
+
+
+Haciendo ping a 127.0.0.1 con 1472 bytes de datos:
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+Respuesta desde 127.0.0.1: bytes=1472 tiempo<1m TTL=128
+
+Estad¡sticas de ping para 127.0.0.1:
+    Paquetes: enviados = 30, recibidos = 30, perdidos = 0
+    (0% perdidos),
+Tiempos aproximados de ida y vuelta en milisegundos:
+    M¡nimo = 0ms, M ximo = 0ms, Media = 0ms

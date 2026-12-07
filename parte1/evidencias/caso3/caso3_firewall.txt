@@ -1,0 +1,14 @@
+
+ConfiguraciÃ³n de Perfil de dominio: 
+----------------------------------------------------------------------
+Estado                                ACTIVAR
+
+ConfiguraciÃ³n de Perfil privado: 
+----------------------------------------------------------------------
+Estado                                ACTIVAR
+
+ConfiguraciÃ³n de Perfil pÃºblico: 
+----------------------------------------------------------------------
+Estado                                ACTIVAR
+Aceptar
+

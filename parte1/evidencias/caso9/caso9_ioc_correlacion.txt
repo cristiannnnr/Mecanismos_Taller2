@@ -1,0 +1,13 @@
+Tabla IoC â€” Correlacion alertas
+Fecha: 2026-12-06 20:20:09.399041
+
+Indicador                                  PCAP               EventLog         Prior.    Accion
+--------------------------------------------------------------------------------------------------------------
+SYN flood >500 half-open                   caso1 PCAP         Security 4625    CRITICO   Bloquear IP, revisar firewall
+Consultas DNS base64/entropy               caso2 PCAP         DNS debug log    ALTO      Bloquear resolver externo; SIEM
+TCP RST inyectado (srcâ‰ server)           caso5 PCAP         System 7036      ALTO      Revisar NAT/firewall intermedio
+ICMP payload > 100 B uniforme              caso7 PCAP         N/A              MEDIO     Rate-limit ICMP; revisar tunel
+Port scan 1-1024 en <30s                   caso8 PCAP         Security 4625    ALTO      Bloquear IP origen; alerta SIEM
+Logon fallido > 5 intentos                 N/A                Security 4625    CRITICO   Bloquear cuenta; alerta SOC
+Servicio instalado no previsto             N/A                System 7045      ALTO      Revisar lista blanca de servicios
+Log de auditoria borrado                   N/A                Security 1102    CRITICO   Respuesta de incidente inmediata
