@@ -1,18 +1,25 @@
-=== caso6 — Reflexión/amplificación UDP (víctima simulada en el lab) ===
+=== caso6 — Verificación NTP segura (lab) ===
 variante=base quick=True escala=1.0
 
 Métricas:
-  Solicitudes UDP/53: 105
-  Respuestas UDP/53: 57
-  Bytes solicitud: 8087
-  Bytes respuesta: 78773
-  Factor de amplificación: 9.74x
-  Víctima (más respuestas): 192.168.50.10 (100% de respuestas)
-  Reflectores: {'192.168.50.53': 57}
+  Solicitudes UDP/53: 0
+  Respuestas UDP/53: 0
+  Bytes solicitud: 0
+  Bytes respuesta: 0
+  Factor de amplificación: 0.00x
+  Víctima (más respuestas): None (0% de respuestas)
+  Reflectores: {}
+  Solicitudes NTP/123: 70
+  Respuestas NTP/123: 44
+  Bytes solicitud NTP: 3360
+  Bytes respuesta NTP: 2112
+  Factor NTP UDP: 0.63x
 
-Alertas:
-  [alta] LAB-06: Reflexión/amplificación UDP: factor 9.7x, 57 respuestas concentradas en 192.168.50.10 (100%).
+Alertas: ninguna
 
 Aserciones de fase:
-  [OK] evento: alerta LAB-06 presente; factor=9.74x, víctima=192.168.50.10 (100% de respuestas)
-  [OK] mitigación: reflexión bajo RRL (dns.id ≥ 0xf000): 60 solicitudes falsificadas, 12 respuestas llegan a la víctima (limitada); regla nft: aplicada
+  [OK] NTP línea base: NTP baseline: 5 solicitudes, 5 respuestas
+  [OK] NTP carga normal: NTP load: 20 solicitudes, 20 respuestas
+  [OK] NTP limitación: NTP limitado: 40 solicitudes normales, 14 respuestas; regla 5/s aplicada y retirada
+  [OK] NTP recuperación: NTP recovery: 5 solicitudes, 5 respuestas
+  [OK] NTP verificación: NTP: 70 solicitudes, 44 respuestas; 3360/2112 B, factor=0.63x

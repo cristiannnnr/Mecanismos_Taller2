@@ -301,11 +301,23 @@ es la más consistente; confirmarla requeriría el log del gateway.
 
 ### Caso 6 — Reflexión/amplificación UDP
 
-**Escenario simulado y mitigación defensiva.** La guía prohíbe generar tráfico de amplificación;
-por tanto, no se construye PCAP ni se envían consultas `ANY` o `monlist`. Se agregaron plantillas
-para un resolver BIND de uso interno y un servidor NTP en
-[`caso6_mitigacion/`](./caso6_mitigacion/). Ajusta la ACL `192.168.50.0/24` a la LAN propia antes
-de desplegarlas; no uses estas plantillas como configuración de un DNS autoritativo público.
+**Escenario de laboratorio aislado y mitigación defensiva.** El modo DNS reproduce reflexión solo
+entre namespaces locales y limita la tasa en el resolver simulado; no se dirige tráfico a
+terceros ni usa consultas `ANY` o `monlist`. NTP tiene una secuencia separada de cinco fases con
+solicitudes cliente estándar, un límite local de 5 respuestas/s y verificación de recuperación;
+no usa suplantación ni amplificación. Para ejecutar el escenario completo:
+
+```bash
+bin/netlab run caso6 --protocol both
+```
+
+El diagrama distingue el modelo externo del tráfico que se ejecuta en el laboratorio. Las
+plantillas para desplegar un resolver BIND y un servidor NTP en
+[`caso6_mitigacion/`](./caso6_mitigacion/) se validan aparte; ajusta la ACL
+`192.168.50.0/24` a la LAN propia antes de desplegarlas y no uses estas plantillas como
+configuración de un DNS autoritativo público.
+
+![Diagrama del Caso 6: modelo conceptual de reflexión y validación defensiva local](./evidencias/caso6_diagrama.svg)
 
 **Validación local sin tráfico de red**
 

@@ -1,9 +1,9 @@
 # Ficha de hallazgo — caso6
 
   Identificador         : CASO-06-VIVO
-  Fecha/hora            : 2026-12-07T11:27:18-05:00
-  Origen/destino        : reflector 192.168.50.53:53 → víctima 192.168.50.10
-  Observación           : 57 respuestas UDP/53 (78773 B) frente a 105 solicitudes (8087 B); factor 9.7x.
+  Fecha/hora            : 2026-12-08T18:59:28-05:00
+  Origen/destino        : reflector 192.168.50.53:53 → víctima None
+  Observación           : 0 respuestas UDP/53 (0 B) frente a 0 solicitudes (0 B); factor 0.0x.
   Hipótesis             : Reflexión con origen falsificado = víctima; el reflector amplifica la respuesta.
   Alternativas benignas : Ráfaga legítima de consultas DNSSEC o respuestas grandes solicitadas.
   Validación            : Correlación solicitud/respuesta por cliente; asimetría de bytes; destino concentrado.
@@ -13,16 +13,21 @@
 
 ## Métricas medidas en vivo
 
-- **Solicitudes UDP/53**: 105
-- **Respuestas UDP/53**: 57
-- **Bytes solicitud**: 8087
-- **Bytes respuesta**: 78773
-- **Factor de amplificación**: 9.74x
-- **Víctima (más respuestas)**: 192.168.50.10 (100% de respuestas)
-- **Reflectores**: {'192.168.50.53': 57}
+- **Solicitudes UDP/53**: 0
+- **Respuestas UDP/53**: 0
+- **Bytes solicitud**: 0
+- **Bytes respuesta**: 0
+- **Factor de amplificación**: 0.00x
+- **Víctima (más respuestas)**: None (0% de respuestas)
+- **Reflectores**: {}
+- **Solicitudes NTP/123**: 70
+- **Respuestas NTP/123**: 44
+- **Bytes solicitud NTP**: 3360
+- **Bytes respuesta NTP**: 2112
+- **Factor NTP UDP**: 0.63x
 
 ## Alertas
-- `LAB-06` (alta): Reflexión/amplificación UDP: factor 9.7x, 57 respuestas concentradas en 192.168.50.10 (100%).  — requiere revisión humana
+- (ninguna)
 
 ## Herramientas y versiones
 - python: 3.12.7

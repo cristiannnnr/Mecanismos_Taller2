@@ -35,6 +35,26 @@ class TestFilterSemantics(unittest.TestCase):
         self.assertTrue(compile_filter("(udp.port==53) && (ip.src==192.168.50.10)").matches(ev))
         self.assertFalse(compile_filter("udp.port==53 && !dns").matches(ev))
 
+    def test_ntp_request_and_response_filters(self):
+        request = _ev(proto="UDP", sport=40000, dport=123, payload_len=48)
+        response = _ev(proto="UDP", sport=123, dport=40000, payload_len=48)
+        self.assertTrue(compile_filter("udp.dstport==123").matches(request))
+        self.assertTrue(compile_filter("udp.srcport==123").matches(response))
+
+    def test_ntp_stage_filters_separate_the_phases(self):
+        baseline_request = _ev(proto="UDP", sport=51231, dport=123)
+        load_request = _ev(proto="UDP", sport=51232, dport=123)
+        baseline_filter = compile_filter(
+            "udp.port==123 && (udp.srcport==51231 || udp.dstport==51231)"
+        )
+        load_filter = compile_filter(
+            "udp.port==123 && (udp.srcport==51232 || udp.dstport==51232)"
+        )
+        self.assertTrue(baseline_filter.matches(baseline_request))
+        self.assertFalse(baseline_filter.matches(load_request))
+        self.assertTrue(load_filter.matches(load_request))
+        self.assertFalse(load_filter.matches(baseline_request))
+
     def test_contains(self):
         ev = _ev(proto="UDP", is_dns=True, dns_qname="dGVzdA.exfil-test.lab.internal", dns_qtype=16)
         self.assertTrue(compile_filter('dns.qry.name contains "exfil-test"').matches(ev))

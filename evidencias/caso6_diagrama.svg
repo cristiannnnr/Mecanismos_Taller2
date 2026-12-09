@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="850" viewBox="0 0 1480 850" role="img" aria-labelledby="title desc">
+  <title id="title">Caso 6: reflexión DNS en laboratorio y NTP seguro</title>
+  <desc id="desc">El caso reproduce reflexión DNS solo en namespaces aislados y demuestra cinco fases NTP normales con un límite local, sin suplantación ni amplificación.</desc>
+  <defs>
+    <marker id="arrow-red" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#c94c58"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#27865f"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#397ca8"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #202a35; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #536273; }
+      .panel { fill: #ffffff; stroke: #ccd5de; stroke-width: 2; }
+      .panel-title { font-size: 21px; font-weight: 700; }
+      .node { fill: #f7f9fb; stroke: #8797a8; stroke-width: 2; }
+      .node-red { fill: #fff3f2; stroke: #c94c58; stroke-width: 2; }
+      .node-green { fill: #eff8f2; stroke: #27865f; stroke-width: 2; }
+      .node-blue { fill: #eef5fb; stroke: #397ca8; stroke-width: 2; }
+      .node-title { font-size: 18px; font-weight: 700; }
+      .node-text { font-size: 15px; fill: #465564; }
+      .label { font-size: 14px; font-weight: 600; }
+      .small { font-size: 13px; fill: #536273; }
+      .red { fill: #a53742; }
+      .green { fill: #1f704e; }
+      .blue { fill: #2e668d; }
+      .line-red { fill: none; stroke: #c94c58; stroke-width: 3; marker-end: url(#arrow-red); }
+      .line-green { fill: none; stroke: #27865f; stroke-width: 3; marker-end: url(#arrow-green); }
+      .line-blue { fill: none; stroke: #397ca8; stroke-width: 3; marker-end: url(#arrow-blue); }
+    </style>
+  </defs>
+
+  <rect width="1480" height="850" fill="#f1f4f7"/>
+  <text x="740" y="52" text-anchor="middle" class="title">Caso 6 — Reflexión DNS y NTP seguro</text>
+  <text x="740" y="82" text-anchor="middle" class="subtitle">DNS queda confinado al lab; NTP recorre baseline, carga limitada, recuperación y verificación</text>
+
+  <rect x="34" y="112" width="690" height="690" rx="18" class="panel"/>
+  <rect x="756" y="112" width="690" height="690" rx="18" class="panel"/>
+
+  <rect x="58" y="137" width="642" height="52" rx="12" fill="#fde9e8"/>
+  <text x="379" y="170" text-anchor="middle" class="panel-title red">RIESGO EXTERNO — NO EJECUTADO</text>
+
+  <rect x="83" y="274" width="174" height="116" rx="14" class="node-red"/>
+  <text x="170" y="310" text-anchor="middle" class="node-title">Origen externo</text>
+  <text x="170" y="339" text-anchor="middle" class="node-text">identidad de origen</text>
+  <text x="170" y="360" text-anchor="middle" class="node-text">suplantada (modelo)</text>
+
+  <rect x="321" y="274" width="174" height="116" rx="14" class="node"/>
+  <text x="408" y="310" text-anchor="middle" class="node-title">Reflector</text>
+  <text x="408" y="339" text-anchor="middle" class="node-text">DNS / NTP</text>
+  <text x="408" y="360" text-anchor="middle" class="node-text">no restringido</text>
+
+  <rect x="559" y="274" width="132" height="116" rx="14" class="node-red"/>
+  <text x="625" y="320" text-anchor="middle" class="node-title">Víctima</text>
+  <text x="625" y="350" text-anchor="middle" class="node-text">no solicitó</text>
+  <text x="625" y="371" text-anchor="middle" class="node-text">la respuesta</text>
+
+  <path d="M257 310 H313" class="line-red"/>
+  <text x="285" y="254" text-anchor="middle" class="label red">consulta pequeña</text>
+  <path d="M495 354 H551" class="line-red"/>
+  <text x="523" y="421" text-anchor="middle" class="label red">respuesta potencialmente mayor</text>
+
+  <rect x="91" y="478" width="577" height="101" rx="14" fill="#fff8eb" stroke="#d99a2b" stroke-width="2"/>
+  <text x="379" y="513" text-anchor="middle" class="node-title">Control en el borde de red</text>
+  <text x="379" y="542" text-anchor="middle" class="node-text">BCP 38 / uRPF ayuda a filtrar paquetes con origen falsificado</text>
+  <text x="379" y="563" text-anchor="middle" class="small">Responsabilidad del operador o proveedor, no de la víctima.</text>
+
+  <rect x="91" y="617" width="577" height="112" rx="14" fill="#fff3f2" stroke="#e4b7b7" stroke-width="1.5"/>
+  <text x="117" y="652" class="node-title red">Límite de alcance</text>
+  <text x="117" y="682" class="node-text">El flujo externo no se ejecuta ni se dirige a terceros; DNS se reproduce</text>
+  <text x="117" y="705" class="node-text">solo entre namespaces del laboratorio. No se envían consultas ANY/monlist.</text>
+
+  <rect x="780" y="137" width="642" height="52" rx="12" fill="#e7f4ec"/>
+  <text x="1101" y="170" text-anchor="middle" class="panel-title green">ESCENARIO IMPLEMENTADO EN LAB AISLADO</text>
+
+  <rect x="804" y="230" width="275" height="151" rx="14" class="node-green"/>
+  <text x="941" y="265" text-anchor="middle" class="node-title">DNS interno (BIND)</text>
+  <text x="941" y="296" text-anchor="middle" class="node-text">Reflexión simulada entre nodos del lab</text>
+  <text x="941" y="321" text-anchor="middle" class="node-text">Mitigación RRL limita las respuestas</text>
+  <text x="941" y="350" text-anchor="middle" class="small">Captura y detector LAB-06</text>
+
+  <rect x="1101" y="230" width="299" height="151" rx="14" class="node-green"/>
+  <text x="1250" y="265" text-anchor="middle" class="node-title">NTP en cinco fases (UDP/123)</text>
+  <text x="1250" y="296" text-anchor="middle" class="node-text">5 baseline · 20 carga · 40 limitadas</text>
+  <text x="1250" y="321" text-anchor="middle" class="node-text">5 de recuperación; payload de 48 B</text>
+  <text x="1250" y="350" text-anchor="middle" class="small">Sin spoofing ni amplificación</text>
+
+  <rect x="804" y="430" width="596" height="62" rx="14" class="node-blue"/>
+  <text x="1102" y="457" text-anchor="middle" class="node-title blue">Verificación de tráfico capturado</text>
+  <text x="1102" y="479" text-anchor="middle" class="small">DNS: mitigación medida · NTP: 70 consultas, control de tasa y recuperación observables</text>
+
+  <rect x="804" y="535" width="596" height="172" rx="14" fill="#f3f8fc" stroke="#9bbbd3" stroke-width="2"/>
+  <text x="1102" y="570" text-anchor="middle" class="node-title blue">Demostración adicional independiente: loopback</text>
+
+  <rect x="836" y="600" width="215" height="70" rx="12" class="node-blue"/>
+  <text x="943" y="630" text-anchor="middle" class="node-title">Monitor local</text>
+  <text x="943" y="652" text-anchor="middle" class="small">5 solicitudes pequeñas</text>
+
+  <rect x="1153" y="600" width="215" height="70" rx="12" class="node-blue"/>
+  <text x="1260" y="630" text-anchor="middle" class="node-title">DNS demo</text>
+  <text x="1260" y="652" text-anchor="middle" class="small">127.0.0.1:15353</text>
+
+  <path d="M1051 618 H1145" class="line-blue"/>
+  <path d="M1153 651 H1059" class="line-green"/>
+  <text x="1102" y="698" text-anchor="middle" class="label green">5 respuestas correlacionadas · factor medido 1.00×</text>
+
+  <text x="740" y="830" text-anchor="middle" class="small">Todo el tráfico del escenario queda dentro del laboratorio; la prueba de loopback es independiente.</text>
+</svg>

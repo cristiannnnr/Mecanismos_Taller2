@@ -47,14 +47,21 @@ def run_inside(name: str, argv: list[str]) -> int:
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--time-scale", type=float, default=1.0)
     ap.add_argument("--ml", action="store_true")
+    ap.add_argument("--protocol", choices=["dns", "ntp", "both"], default="both")
     args = ap.parse_args(argv)
     cls = _load_scenario(name)
-    scenario = cls(variant=args.variant, quick=args.quick, time_scale=args.time_scale, ml=args.ml)
+    if name == "caso6":
+        scenario = cls(variant=args.variant, quick=args.quick, time_scale=args.time_scale,
+                       ml=args.ml, protocol=args.protocol)
+    else:
+        if args.protocol != "both":
+            ap.error("--protocol solo se aplica a caso6")
+        scenario = cls(variant=args.variant, quick=args.quick, time_scale=args.time_scale, ml=args.ml)
     return scenario.run()
 
 
 # ── Fuera del lab (CLI) ─────────────────────────────────────────────────────────
-def _inner_args(variant, quick, time_scale, ml) -> list[str]:
+def _inner_args(variant, quick, time_scale, ml, protocol: str = "both") -> list[str]:
     a: list[str] = []
     if variant:
         a += ["--variant", variant]
@@ -64,6 +71,8 @@ def _inner_args(variant, quick, time_scale, ml) -> list[str]:
         a += ["--time-scale", str(time_scale)]
     if ml:
         a += ["--ml"]
+    if protocol != "both":
+        a += ["--protocol", protocol]
     return a
 
 
@@ -136,11 +145,12 @@ def _stop_viewers(viewers) -> None:
 
 
 def _run_one(target, ui, wireshark, tshark, tcpdump, ml, variant, quick, time_scale,
-             persistent=False) -> int:
+             persistent=False, protocol="both") -> int:
     if target not in _SCENARIOS:
         sys.exit(f"objetivo desconocido: {target}. Opciones: {', '.join(_SCENARIOS)}, all")
 
-    inner = ["scenario", target, *_inner_args(variant, quick, time_scale, ml)]
+    selected_protocol = protocol if target == "caso6" else "both"
+    inner = ["scenario", target, *_inner_args(variant, quick, time_scale, ml, selected_protocol)]
 
     if persistent:
         scenario_cmd = _persistent_command(inner)
@@ -173,7 +183,8 @@ def _run_one(target, ui, wireshark, tshark, tcpdump, ml, variant, quick, time_sc
         _stop_viewers(viewers)
 
 
-def _run_all_with_ui(cases, wireshark, tshark, tcpdump, ml, variant, quick, time_scale) -> int:
+def _run_all_with_ui(cases, wireshark, tshark, tcpdump, ml, variant, quick, time_scale,
+                     protocol="both") -> int:
     """``netlab run all --ui``: un panel, un recorrido por varios escenarios.
 
     Levanta el panel una sola vez en modo ``--follow-all`` (subproceso aparte,
@@ -210,7 +221,9 @@ def _run_all_with_ui(cases, wireshark, tshark, tcpdump, ml, variant, quick, time
         for c in valid:
             active_path.write_text(c, encoding="utf-8")
             print(f"\n===== {c} =====")
-            inner = ["scenario", c, *_inner_args(variant, quick, time_scale, ml)]
+            selected_protocol = protocol if c == "caso6" else "both"
+            inner = ["scenario", c,
+                     *_inner_args(variant, quick, time_scale, ml, selected_protocol)]
             viewers = _start_viewers(c, wireshark, tshark, tcpdump, persistent=False)
             try:
                 rc |= labrunner.rootless_python("netlab.lab._inside", *inner)
@@ -235,12 +248,18 @@ def _run_all_with_ui(cases, wireshark, tshark, tcpdump, ml, variant, quick, time
 
 def main(target: str, ui: bool = False, wireshark: bool = False, tshark: bool = False,
          tcpdump: bool = False, ml: bool = False, variant: str | None = None, quick: bool = False,
-         time_scale: float = 1.0, only: str | None = None, persistent: bool = False) -> int:
+         time_scale: float = 1.0, only: str | None = None, persistent: bool = False,
+         protocol: str = "both") -> int:
     config.ensure_runtime_dirs()
+    if protocol != "both" and target not in ("caso6", "all"):
+        print("[netlab] --protocol solo se aplica a caso6 (o a all para incluir caso6).")
+        return 2
     if target == "all":
         cases = only.split(",") if only else config.ALL_TARGETS
         if ui and not persistent:
-            return _run_all_with_ui(cases, wireshark, tshark, tcpdump, ml, variant, quick, time_scale)
+            return _run_all_with_ui(
+                cases, wireshark, tshark, tcpdump, ml, variant, quick, time_scale, protocol
+            )
         rc = 0
         for c in cases:
             c = c.strip()
@@ -249,7 +268,7 @@ def main(target: str, ui: bool = False, wireshark: bool = False, tshark: bool = 
                 continue
             print(f"\n===== {c} =====")
             rc |= _run_one(c, False, wireshark, tshark, tcpdump, ml, variant, quick, time_scale,
-                           persistent=persistent)
+                           persistent=persistent, protocol=protocol)
         return rc
     return _run_one(target, ui, wireshark, tshark, tcpdump, ml, variant, quick, time_scale,
-                    persistent=persistent)
+                    persistent=persistent, protocol=protocol)

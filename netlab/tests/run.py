@@ -13,6 +13,8 @@ import sys
 import unittest
 
 FAST = [
+    "netlab.tests.test_caso6_modes",
+    "netlab.tests.test_ntp",
     "netlab.tests.test_net",
     "netlab.tests.test_filters",
     "netlab.tests.test_detectors",

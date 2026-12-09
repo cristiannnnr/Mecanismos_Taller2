@@ -105,6 +105,20 @@ class TestNegativeBenign(unittest.TestCase):
         det.finalize()
         self.assertEqual(det.alerts(), [])
 
+    def test_caso6_standard_ntp_exchange_is_not_reflection(self):
+        det = detector_for("caso6")
+        det.feed(Event(1, 0.0, 90, proto="UDP", ip_src="192.168.50.10",
+                       ip_dst="192.168.50.53", sport=40000, dport=123, payload_len=48))
+        det.feed(Event(2, 0.01, 90, proto="UDP", ip_src="192.168.50.53",
+                       ip_dst="192.168.50.10", sport=123, dport=40000, payload_len=48))
+        det.finalize()
+
+        metrics = det.metrics()
+        self.assertEqual(metrics["Solicitudes NTP/123"], 1)
+        self.assertEqual(metrics["Respuestas NTP/123"], 1)
+        self.assertEqual(metrics["Factor NTP UDP"], "1.00x")
+        self.assertEqual(det.alerts(), [])
+
 
 class TestEntropy(unittest.TestCase):
     def test_entropy_bounds(self):

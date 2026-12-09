@@ -1,5 +1,5 @@
 Índice de hashes SHA-256 — evidencias generadas en vivo por netlab
-Generado: 2026-12-07T11:27:19-05:00
+Generado: 2026-12-08T18:59:30-05:00
 ============================================================================================
 Archivo                                                     Bytes  SHA-256
 caso1/caso1_captura.pcap                                   175022  7a328b688a8d594b450149b03ff41deb163f31095420fe2edc8896d8763f8388
@@ -38,12 +38,12 @@ caso5/caso5_ficha.json                                       1584  b06047c29e779
 caso5/caso5_ficha.md                                         1586  3d27cfb4473f76795a11043f68a15960b5b1916d3ed54cecd1ce29d52a5cee16
 caso5/caso5_resumen.txt                                       599  93b815a831c82c98757579adf66b70ad58d20f658335ceceab271299b6410a4b
 caso5/caso5_timeline.png                                    49530  6ae3c82019ae191df3cf20a6009dc738a5993fd0496dfb903da0d5720a530395
-caso6/caso6_captura.pcap                                    95162  487592dc0648f23474f1c6f0c0c045cb279f5ac9af256166b3b040a18d5cd7e1
-caso6/caso6_eventos.jsonl                                   93087  a7027fb0375043d41715c5d584ae530311dce39ef44e450a76f7e8d9010bc2e9
-caso6/caso6_ficha.json                                       1886  93080885c64f441c3a353f3c0d2f23a9354ea215f75353293026f29e61dff418
-caso6/caso6_ficha.md                                         1680  01557a9b48b5ff3ab439032b7348f8b0b527fec0499098b85022b3d598afd364
-caso6/caso6_resumen.txt                                       758  1c94be5fb69b4250b30b8a7bea6a4f66ea675e46b3dadf948d220d35e554fd65
-caso6/caso6_timeline.png                                    49195  e0f58256605c745273cfac3d7b0c9fa92ceed25d9543c4392b152528439fcf45
+caso6/caso6_captura.pcap                                    12340  94fbb7228a95b80a0e76b966a5a03b39dd7b56fe64603e02710fb9f065cc3ddb
+caso6/caso6_eventos.jsonl                                   60483  d303d7490e2198c331ebd56e518712b7f4128a3db6d5825cb5835cca4dc1f9d4
+caso6/caso6_ficha.json                                       1601  d5eee7e86cb3b573335ff7515e9ad740bf84bff49be88055d0790fb01df96965
+caso6/caso6_ficha.md                                         1638  1f2408ffdf58fcc541183ab924a3b51c05bfc05531ce52074dd5bf3ed545915c
+caso6/caso6_resumen.txt                                       856  4f66276ef79e859d97795b990898519b36c3eeb9c9e9ab7d69aa03f45c5db7d7
+caso6/caso6_timeline.png                                    45402  bc2c4f827d8ca871e66c8254046d7e553a7f0254f9fb866add252ff055029a1b
 caso7/caso7_captura.pcap                                    95302  641d65a176f802379d8ba9b7f692e0a1926d298557fa09f0ce2a5212ecad7d3e
 caso7/caso7_eventos.jsonl                                   43446  899d2d95718c52548564a113d6568d61e62ea071fec5914b7351e09281583901
 caso7/caso7_ficha.json                                       2083  e25f848adc857b575612dbd3f6c6c9eee1c0ba7eb9e6513f8a7620db02b013d8

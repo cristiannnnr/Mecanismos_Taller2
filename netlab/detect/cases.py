@@ -333,6 +333,8 @@ class Caso6UdpReflex(Detector):
         self.req_bytes = self.resp_bytes = 0
         self.resp_to: collections.Counter = collections.Counter()
         self.resp_from: collections.Counter = collections.Counter()
+        self.ntp_req_count = self.ntp_resp_count = 0
+        self.ntp_req_bytes = self.ntp_resp_bytes = 0
 
     def _observe(self, ev: Event) -> None:
         if ev.proto != "UDP":
@@ -347,9 +349,16 @@ class Caso6UdpReflex(Detector):
                 self.resp_to[ev.ip_dst] += 1
             if ev.ip_src:
                 self.resp_from[ev.ip_src] += 1
+        if ev.dport == 123:
+            self.ntp_req_count += 1
+            self.ntp_req_bytes += ev.payload_len
+        elif ev.sport == 123:
+            self.ntp_resp_count += 1
+            self.ntp_resp_bytes += ev.payload_len
 
     def _finalize(self) -> None:
         factor = self.resp_bytes / self.req_bytes if self.req_bytes else 0.0
+        ntp_factor = self.ntp_resp_bytes / self.ntp_req_bytes if self.ntp_req_bytes else 0.0
         victim = self.resp_to.most_common(1)
         self._factor = factor
         self._victim = victim[0][0] if victim else None
@@ -362,6 +371,11 @@ class Caso6UdpReflex(Detector):
             "Factor de amplificación": f"{factor:.2f}x",
             "Víctima (más respuestas)": f"{self._victim} ({self._victim_share*100:.0f}% de respuestas)",
             "Reflectores": dict(self.resp_from),
+            "Solicitudes NTP/123": self.ntp_req_count,
+            "Respuestas NTP/123": self.ntp_resp_count,
+            "Bytes solicitud NTP": self.ntp_req_bytes,
+            "Bytes respuesta NTP": self.ntp_resp_bytes,
+            "Factor NTP UDP": f"{ntp_factor:.2f}x",
         }
 
     def _build(self) -> None:

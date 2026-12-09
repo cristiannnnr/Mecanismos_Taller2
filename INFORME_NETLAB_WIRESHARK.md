@@ -359,6 +359,7 @@ caso6, caso4, caso9, caso10, parte2).
 | `--quick` | Reduce conteos y limita cada espera a 2 s (diferencias por caso en el Anexo B) |
 | `--time-scale F` | Multiplica las esperas y la duración máxima de la captura |
 | `--variant V` | `inject` (caso 5), `tunnel` (caso 7), `hardened` (caso 10) |
+| `--protocol {dns,ntp,both}` | Solo para `caso6`: ejecutar DNS, NTP o ambos (predeterminado) |
 | `--wireshark` | Abre Wireshark con el tráfico del caso, en vivo |
 | `--tshark` / `--tcpdump` | El mismo tráfico como texto en la terminal |
 | `--ui` | Panel web propio en http://127.0.0.1:8765 |
@@ -994,11 +995,23 @@ limita UDP/53 a 5 consultas/s.
 ### Ejecutar
 
 ```bash
-bin/netlab run caso6 --quick --wireshark                         # solo con autorización (§1.3)
+bin/netlab run caso6 --protocol both                             # completo: DNS + NTP
+bin/netlab run caso6 --quick --protocol ntp --wireshark           # solo NTP; cinco fases
+bin/netlab run caso6 --quick --protocol dns                      # solo DNS; requiere autorización (§1.3)
+bin/netlab run caso6 --quick --protocol both --wireshark          # rápido: DNS + NTP
 .venv/bin/python caso6_mitigacion/verificar_configuracion.py     # alternativa que respeta la guía
 ```
 
-Duración medida: 12,4 s (rápido) · 12,8 s (completo). Captura: 177 / 259 paquetes.
+`--protocol` acepta `dns`, `ntp` o `both`; si se omite, se ejecutan ambos. Cada
+modo vuelve a generar `evidencias_vivo/caso6/`. La captura que está guardada ahora
+corresponde a `--protocol ntp`: 118 paquetes (4 ARP y 114 NTP), 12 340 B y
+8,476 s (18:59:19.792–18:59:28.268, UTC−05:00). No contiene DNS. Para obtener
+ambos protocolos en una sola captura, ejecuta `bin/netlab run caso6 --protocol both`.
+
+La corrida NTP tiene cinco etapas: línea base, carga normal, límite de tasa,
+recuperación y verificación. Son 70 solicitudes estándar de 48 B; 44 reciben
+respuesta. Las 26 restantes se descartan durante la fase limitada a 5 respuestas/s.
+No se falsifica el origen ni se envían mensajes NTP de control.
 
 ### Fases y tiempos
 
@@ -1007,13 +1020,31 @@ Duración medida: 12,4 s (rápido) · 12,8 s (completo). Captura: 177 / 259 paqu
 | 1 Línea base | 5 consultas A benignas de `analyst`; el resolver ya amplifica | 0,00–0,80 s | igual |
 | 2 Evento | `gen` envía consultas TXT con origen `analyst`, a 20/s | 40, 1,25–3,20 s | 80, 1,19–5,14 s |
 | 3 Mitigación | `nft`: 5 consultas/s (ráfaga 5) en UDP/53; 60 consultas a 40/s con `dns.id >= 0xf000` | 3,59–5,06 s | 5,36–6,83 s |
-| 4 Verificación | Factor de amplificación y víctima | Sin tráfico nuevo | — |
+| 4 NTP línea base | 5 consultas cliente-servidor a 2/s | 10 datagramas | 10 datagramas |
+| 5 NTP carga normal | 20 consultas estándar a 10/s | 40 datagramas | 40 datagramas |
+| 6 NTP limitación | 40 consultas a 20/s; `nft` acepta hasta 5/s con ráfaga de 5 | 40 solicitudes + respuestas aceptadas | 40 solicitudes + respuestas aceptadas |
+| 7 NTP recuperación | Se retira el límite; 5 consultas estándar a 2/s | 10 datagramas | 10 datagramas |
+| 8 NTP verificación | Conteos, correlación y bytes capturados | Sin tráfico nuevo | — |
 
-### Componentes en Wireshark
+### Componentes comunes en Wireshark
+
+Usa `udp.port==53` para DNS, `udp.port==123` para NTP o
+`udp.port==53 || udp.port==123` para mostrar ambos en el modo combinado.
+ARP es común porque resuelve las direcciones de los nodos. Conteos ARP: 4 en la
+captura NTP-only actual y 6 en la corrida DNS+NTP.
+
+| ID | Componente | Filtro de aislamiento | Paquetes (NTP-only actual / DNS+NTP) | Campos exactos |
+|---|---|---|---|---|
+| C6.1 | ARP (DNS y NTP) | `arp` | 4 / 6 | 42 B. Resolución de direcciones entre `analyst`, `gen` y `dns` antes del tráfico de aplicación |
+
+### Componentes DNS en Wireshark
+
+Estos filtros aíslan consultas y respuestas DNS del escenario. Los conteos de
+esta tabla corresponden a las corridas `--protocol both` rápida/completa; el PCAP
+guardado actualmente es NTP-only y no contiene estos paquetes.
 
 | ID | Componente | Filtro de aislamiento | Paquetes (rápido / completo) | Campos exactos |
 |---|---|---|---|---|
-| C6.1 | ARP | `arp` | 6 / 6 | 42 B. `analyst`↔`dns` (0,00 s), `gen`↔`dns` (≈ 1,25 s) y sonda `dns`→`analyst` (≈ 5,47 s) |
 | C6.2 | Consulta A benigna | `eth.src==02:aa:00:00:00:0a and dns.flags.response==0 and !icmp` | 5 / 5 | Eth `analyst→dns` (MAC **propia** de `analyst`) · IP .10 → .53 · DNS `0x0100` · tipo A · 76–81 B · `dns.id` < 0x8000 (el primero `0x0bb9`) |
 | C6.3 | Respuesta benigna ya amplificada | `udp.srcport==53 and dns.qry.type==1 and !icmp` | 5 / 5 | Eth `dns→analyst` · flags `0x8400` · 7 respuestas (1 A y 6 TXT de relleno) · 1 370–1 375 B. El resolver amplifica **todo**, incluso lo legítimo |
 | C6.4 | **Consulta falsificada** | `eth.src==02:aa:00:00:00:64 and udp.dstport==53` | 100 / 140 | Eth **`gen→dns`** · IP **192.168.50.10** → 192.168.50.53 · TTL 64 · ID `0x0000` · DF · UDP puerto origen aleatorio (1053–64300) → 53 · UDP longitud 43 · DNS `0x0100` · TXT `demo.lab.internal` · 77 B. Determinista: la primera sale del puerto 53016 con `dns.id` `0x4972` (evento) y `0xf000` (mitigación) |
@@ -1023,6 +1054,19 @@ Duración medida: 12,4 s (rápido) · 12,8 s (completo). Captura: 177 / 259 paqu
 | C6.8 | Respuestas bajo la mitigación | `udp.srcport==53 and dns.id>=0xf000 and !icmp` | 12 / 12 | Subconjunto de C6.7: de 60 solicitudes solo 12 reciben respuesta |
 | C6.9 | ICMP *Port unreachable* de la víctima | `icmp.type==3 and icmp.code==3` | 9 / 11 | Eth `analyst→dns` · IP .10 → .53 · sin DF · 590 B. Dentro va la respuesta DNS original completa (Wireshark muestra `icmp → dns`). Patrón medido: 6 en el primer segundo y ≈ 1/s después |
 | C6.10 | Consultas sin respuesta | `dns.flags.response==0 and !dns.response_in` | 48 / 48 | Todas de la ráfaga bajo el límite (60 − 12). En `tshark` añade `-2` |
+
+### Componentes NTP en Wireshark
+
+La captura NTP-only actual contiene 114 paquetes NTP. Cada etapa usa un puerto de
+origen exclusivo; los filtros incluyen solicitudes y respuestas:
+
+| ID | Componente | Filtro de aislamiento | Paquetes (captura NTP-only actual) | Campos exactos |
+|---|---|---|---|---|
+| C6.11 | NTP línea base | `udp.port==123 && (udp.srcport==51231 || udp.dstport==51231)` | 10 | 5 solicitudes y 5 respuestas correlacionadas; payload 48 B |
+| C6.12 | NTP carga normal | `udp.port==123 && (udp.srcport==51232 || udp.dstport==51232)` | 40 | 20 solicitudes y 20 respuestas; 10/s; payload 48 B |
+| C6.13 | NTP bajo límite de tasa | `udp.port==123 && (udp.srcport==51233 || udp.dstport==51233)` | 54 | 40 solicitudes a 20/s y 14 respuestas aceptadas con límite 5/s (ráfaga 5); 26 descartadas |
+| C6.14 | NTP recuperación | `udp.port==123 && (udp.srcport==51234 || udp.dstport==51234)` | 10 | Se retira el límite; 5 solicitudes y 5 respuestas correlacionadas |
+| C6.15 | NTP completo | `udp.port==123` | 114 | 70 solicitudes y 44 respuestas; 3 360 / 2 112 B de payload; factor agregado 0,63× por la limitación |
 
 ### Qué revisar
 
@@ -1034,28 +1078,34 @@ Duración medida: 12,4 s (rápido) · 12,8 s (completo). Captura: 177 / 259 paqu
 | Puertos inesperados | `icmp.type==3 and icmp.code==3` | 9 / 11: la víctima no tiene socket en esos puertos efímeros |
 | Víctima concentrada | *Statistics → Conversations → IPv4* | Todas las respuestas hacia 192.168.50.10 desde un único reflector, 192.168.50.53 |
 | Efecto de la mitigación | `dns.id >= 0xf000` | 60 solicitudes, 12 respuestas y 48 sin respuesta |
+| Fases NTP y control de tasa | *I/O Graphs* con `udp.port==123`; para aislar etapas usa `udp.srcport` 51231–51234 | Baseline 5/5, carga 20/20, limitación 40/14 y recuperación 5/5; payload NTP de 48 B |
 
 ### Registro de hallazgo (guía §7)
 
 | Campo | Contenido |
 |---|---|
 | Identificador | `CASO-06-VIVO` · `evidencias_vivo/caso6/caso6_captura.pcap` · analista: ________ |
-| Fecha/hora | 2026-12-06 17:50:36.628 a 17:50:41.709 (UTC−05:00) |
-| Origen/destino | Solicitudes: MAC `02:aa:00:00:00:64` (`gen`) con IP origen 192.168.50.10 → 192.168.50.53:53/UDP. Respuestas: 192.168.50.53:53 → 192.168.50.10 (MAC `…:0a`) |
-| Observación | 105 solicitudes UDP/53 (8 087 B) y 57 respuestas (78 773 B), todas hacia 192.168.50.10. 100 solicitudes llevan la IP de `analyst` y la MAC de `gen`. 9 mensajes *Port unreachable*. Bajo el límite, 12 respuestas a 60 solicitudes |
-| Hipótesis | Reflexión con origen falsificado = víctima; el reflector amplifica. Alternativa benigna: ráfaga legítima de DNSSEC o respuestas grandes solicitadas (se descarta si la víctima no envió las solicitudes: la MAC lo muestra) |
-| Validación | Filtros C6.4, C6.7, C6.9 y C6.10; *Conversations → IPv4*. Resultado en «Qué revisar» |
-| Severidad | Alta (ficha): agota el enlace de la víctima. En el laboratorio ≈ 27,7 kB/s |
-| Acción | RRL y ACL en el resolver; filtrado anti-spoofing (BCP 38/uRPF) en el borde, que **no se simula aquí**: dentro de una LAN conmutada ningún filtro L3 del servidor puede saber que el origen es falso. Responsable: ________ |
-| Integridad | `caso6_captura.pcap`, 95 278 B, SHA-256 `523d7dad…a8d2` (completo en el Anexo A) |
+| Fecha/hora | 2026-12-08 18:59:19.792 a 18:59:28.268 (UTC−05:00) |
+| Origen/destino | Solicitudes NTP estándar: `analyst` 192.168.50.10:51231–51234 → `dns` 192.168.50.53:123/UDP. Respuestas correlacionadas: 192.168.50.53:123 → 192.168.50.10 |
+| Observación | En esta captura NTP-only: 70 solicitudes de 48 B y 44 respuestas de 48 B; la fase limitada descarta 26 solicitudes. No hay paquetes DNS ni alerta de reflexión |
+| Hipótesis | Intercambio NTP cliente-servidor normal con una mitigación local de tasa; no hay suplantación ni amplificación |
+| Validación | Filtros C6.11–C6.15; *Conversations → IPv4*. Baseline/carga/recuperación 1:1 y menos respuestas durante el límite |
+| Severidad | Sin alerta de reflexión en la captura NTP-only |
+| Acción | Mantener el límite de tasa según política y revisar DNS por separado con `--protocol dns` o en modo combinado `--protocol both` |
+| Integridad | `caso6_captura.pcap`, 12 340 B, SHA-256 `94fbb722…f065cc3ddb` (completo en el Anexo A) |
+
+Para obtener las capturas de pantalla DNS y NTP juntas, vuelve a ejecutar el modo
+combinado; `netlab` reemplazará la evidencia NTP-only actual.
 
 ### Capturas de pantalla para la entrega
 
-1. Lista con `eth.src==02:aa:00:00:00:64 and ip.src==192.168.50.10`, columnas MAC e IP origen.
-2. *I/O Graphs* en paquetes y en bytes: solicitudes frente a respuestas (la «gráfica de
+1. Lista DNS con `eth.src==02:aa:00:00:00:64 and ip.src==192.168.50.10`, columnas MAC e IP origen.
+2. *I/O Graphs* DNS en paquetes y en bytes: solicitudes frente a respuestas (la «gráfica de
    paquetes/bytes por segundo»).
 3. Detalle de una respuesta amplificada (1 383 B, 7 respuestas) junto a la consulta de 77 B.
 4. Un ICMP *Port unreachable* con el DNS original dentro.
+5. Flujo NTP con `udp.port==123`; repite la vista con los puertos de etapa 51231, 51232, 51233
+   y 51234 para mostrar baseline, carga, limitación y recuperación.
 
 **Regla de detección de netlab (LAB-06):** factor de amplificación ≥ 2, ≥ 60 % de las respuestas
 hacia un mismo destino y al menos 10 respuestas.
@@ -1557,11 +1607,11 @@ Duración medida: 10,7 s (rápido) · 9,4 s (completo). Captura: 80 paquetes, am
 
 ## Anexo A — Evidencias analizadas (integridad)
 
-Capturas presentes en `evidencias_vivo/` el 2026-12-06 (revisadas a las 20:14, UTC−05:00). Es el
-campo «Integridad» de la guía (§7): nombre, tamaño y SHA-256 de la evidencia original. Cada hash
-coincide con su archivo `.sha256` y con `evidencias_vivo/00_INDICE_HASHES_VIVO.txt`. **Si repites un
-caso, el hash cambia**: vuelve a calcularlo (`sha256sum evidencias_vivo/*/*_captura.pcap`) y
-actualiza esta tabla.
+Las capturas de la mayoría de los casos son del 2026-12-06; `caso6` se regeneró el
+2026-12-08 en modo NTP-only. Es el campo «Integridad» de la guía (§7): nombre, tamaño y SHA-256
+de la evidencia actual. Cada hash coincide con su archivo `.sha256` y con
+`evidencias_vivo/00_INDICE_HASHES_VIVO.txt`. **Si repites un caso, el hash cambia**: vuelve a
+calcularlo (`sha256sum evidencias_vivo/*/*_captura.pcap`) y actualiza esta tabla.
 
 | Captura | Tamaño (B) | Paquetes | Inicio (UTC−05:00) | Fin | SHA-256 |
 |---|---|---|---|---|---|
@@ -1570,16 +1620,17 @@ actualiza esta tabla.
 | `caso3/caso3_captura.pcap` | 17 676 | 201 | 17:47:34.326 | 17:47:37.482 | `d833327bc3ef1ae59a62ae02adfb8991d28eec17bcb5a1fa4300a34ef16a9999` |
 | `caso4/caso4_captura.pcap` | 186 608 | 1 766 | 17:48:35.321 | 17:48:46.794 | `d371fb70397c5803c011e08ec571ee2269017b3c795a36dd43aa7e91ba03276c` |
 | `caso5/caso5_captura.pcap` | 2 248 | 28 | 17:47:58.662 | 17:48:04.014 | `bd33604251f2291383360ec0d372db3145add13dcc4b848aa7ed6b1bac7c8076` |
-| `caso6/caso6_captura.pcap` | 95 278 | 177 | 17:50:36.628 | 17:50:41.709 | `523d7dad79ba4325f773d38e0226c7f6a45f7dcf3101266ddbfa59eb33c9a8d2` |
+| `caso6/caso6_captura.pcap` | 12 340 | 118 | 18:59:19.792 | 18:59:28.268 | `94fbb7228a95b80a0e76b966a5a03b39dd7b56fe64603e02710fb9f065cc3ddb` |
 | `caso7/caso7_captura.pcap` | 95 182 | 79 | 17:47:22.863 | 17:47:28.982 | `fc8965e3cc2a22046a16323e41f1299388d06e5829a8d5aebfad328e6de8d5a3` |
 | `caso8/caso8_captura.pcap` | 46 718 | 667 | 17:47:43.055 | 17:47:43.654 | `842fed884c2b9b398fc9be1bb70a08d9a290dc3223a7b21d718786d480aa1112` |
 | `caso9/caso9_captura.pcap` | 104 204 | 654 | 17:48:55.068 | 17:48:58.129 | `70cb59c298a1fe73fb5d7ac0418c221c8f378b82b91b33090b08217829a857d1` |
 | `caso10/caso10_captura.pcap` | 17 413 | 77 | 17:49:03.276 | 17:49:04.438 | `9ffd2089a3970c4971d454313551401d54b49bf69e436a06dcf286d995fe5069` |
 | `parte2/parte2_captura.pcap` | 13 655 | 80 | 17:50:47.133 | 17:50:47.607 | `dbc37094d3d4a4c798fc4706333b6c3e291c32127eef001c38c822fc608bee7f` |
 
-Las capturas de las corridas completas y de las variantes (`inject`, `tunnel`, `hardened`) se
-midieron en una copia temporal y no forman parte de `evidencias_vivo/`; sus cifras se citan como
-«completo» y no tienen hash registrado aquí.
+Las capturas completas y variantes (`inject`, `tunnel`, `hardened`) de los demás casos se midieron
+en una copia temporal y no forman parte de `evidencias_vivo/`. La corrida combinada de Caso 6
+se documenta en las tablas DNS/NTP, pero la captura actualmente conservada es la NTP-only indicada
+arriba.
 
 ---
 

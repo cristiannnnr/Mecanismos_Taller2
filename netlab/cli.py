@@ -52,6 +52,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         target=args.target, ui=args.ui, wireshark=args.wireshark, tshark=args.tshark,
         tcpdump=args.tcpdump, ml=args.ml, variant=args.variant, quick=args.quick,
         time_scale=args.time_scale, only=args.only, persistent=args.persistent,
+        protocol=args.protocol,
     )
 
 
@@ -106,6 +107,8 @@ def build_parser() -> argparse.ArgumentParser:
                       help="corre el caso dentro del laboratorio persistente ('lab up'), con sudo")
     prun.add_argument("--ml", action="store_true", help="activar el extractor ML (Caso 4) en vivo")
     prun.add_argument("--variant", default=None, help="variante del escenario (p. ej. timeout, vulnerable)")
+    prun.add_argument("--protocol", choices=["dns", "ntp", "both"], default="both",
+                      help="tráfico de caso6: solo DNS, solo NTP o ambos (predeterminado)")
     prun.add_argument("--quick", action="store_true", help="tiempos reducidos para demo rápida")
     prun.add_argument("--time-scale", type=float, default=1.0, help="factor de escala temporal")
     prun.add_argument("--only", default=None, help="con 'all': lista de casos separados por coma")
